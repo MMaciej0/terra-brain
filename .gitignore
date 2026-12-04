@@ -1,0 +1,22 @@
+# python
+__pycache__/
+
+# firmware
+firmware/.venv/
+firmware/src/secrets.py
+firmware/src/webrepl_cfg.py
+
+# environment
+.env
+.env.*
+!.env.example
+
+# editor
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# os
+.DS_Store
+Thumbs.db
