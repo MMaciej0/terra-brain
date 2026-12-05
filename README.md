@@ -37,10 +37,10 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 
-cp src/secrets.example.py src/secrets.py   # then fill in real values
+cp src/credentials.example.py src/credentials.py   # then fill in real values
 ```
 
-`src/secrets.py` holds the Wi-Fi and WebREPL passwords. It is gitignored, so never commit it.
+`src/credentials.py` holds the Wi-Fi and WebREPL passwords. It is gitignored, so never commit it.
 
 Flashing MicroPython and uploading code: see [`firmware/README.md`](firmware/README.md) (coming in v1).
 
