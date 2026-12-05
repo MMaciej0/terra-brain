@@ -1,0 +1,78 @@
+# Roadmap
+
+Guiding rule: **reliable manual control first, automation last.** Each version ends with something that works on its own and has been tested day by day before the next one starts.
+
+The gecko's real lamp is irreplaceable, so new hardware behaviour is always tested on a **dummy load** first.
+
+## v1: Board online 🚧
+
+The board runs MicroPython, joins Wi-Fi and can be updated without the USB adapter.
+
+- [ ] Flash MicroPython with `esptool` over USB
+- [ ] REPL works: toggle the onboard LED (GPIO23) by hand
+- [ ] Connect to Wi-Fi on boot and print the IP address
+- [ ] Enable WebREPL and upload a file over Wi-Fi
+- [ ] Status LED: different patterns for *connecting*, *connected* and *failed*
+- [ ] Reconnect automatically when Wi-Fi drops
+
+**Done when:** the board runs from the 12 V supply only, with the USB adapter unplugged, and receives a code update over Wi-Fi.
+
+## v2: Light, manual
+
+Switch the light relay by hand and prove it's reliable before the real lamp is connected.
+
+- [ ] Toggle relay 1 (GPIO16) from the REPL (audible click, no load)
+- [ ] Check the relay contacts with a multimeter (COM–NO continuity when on)
+- [ ] Decide the relay state on boot and after a crash
+- [ ] Test with a dummy load (a cheap lamp of the same type)
+- [ ] Soak test: switch the dummy load daily for several days
+- [ ] Connect the real gecko lamp
+
+**Done when:** the real lamp is switched on and off by hand, reliably, for a week.
+
+## v3: Server + web: light from the phone
+
+Turn the lamp on and off from a phone.
+
+- [ ] ADR: server language
+- [ ] ADR: how the board and server talk (e.g. HTTP or MQTT)
+- [ ] Server API: read the light state, set the light state
+- [ ] Board follows the server and reports its state
+- [ ] Mobile-friendly web page with an on/off button
+- [ ] Show whether the board is online
+- [ ] Decide: home network only, or remote access too
+
+**Done when:** the lamp is controlled from the phone for a week without problems.
+
+## v4: Water pump, manual
+
+- [ ] Same relay checks as v2 on relay 2 (GPIO17), dry run first
+- [ ] Safety limit: the pump can never run longer than N seconds, even if the code crashes
+- [ ] "Mist for N seconds" button in the web page
+- [ ] Test with water outside the terrarium
+
+**Done when:** misting is triggered from the phone reliably and the safety limit is proven.
+
+## v5: Temperature and humidity probes
+
+- [ ] Wire 2× SHT30/SHT31: top probe on I2C (GPIO21/22), bottom probe on I2C (GPIO18/19)
+- [ ] Read both probes on the board
+- [ ] Send readings to the server and store them
+- [ ] Show current values and history charts in the web page
+
+**Done when:** a week of readings from both probes is visible in the dashboard.
+
+## v6: Automation
+
+Only after manual control has proven itself.
+
+- [ ] Get the time from the network (NTP)
+- [ ] Light schedule (day/night cycle)
+- [ ] Misting schedule
+- [ ] Alerts: humidity or temperature out of range, board offline
+- [ ] Maybe: humidity-triggered misting
+
+## Later ideas
+
+- Enclosure for the electronics
+- Fan, night light
