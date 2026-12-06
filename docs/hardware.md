@@ -10,7 +10,7 @@ Items marked **TBD (vN)** are not known yet and get filled in by that version.
 | Relays | 2× 5 V coil relays, screw terminals COM / NO / NC, contacts rated **10 A 30 V DC** |
 | Buttons | **IO0** (boot mode), **EN** (reset) |
 | Power terminal | **VCC / GND / 5V** |
-| Voltage regulator | TBD (v1): buck or linear? Affects the power budget below |
+| Voltage regulator | **Buck converter** (power inductor marked "100" = 10 µH next to the power terminal) |
 | Relay logic | TBD (v2): does GPIO HIGH switch the relay on, or LOW? |
 
 ### Pinout
@@ -27,16 +27,16 @@ SDA/SCL order for the I2C pins: TBD (v5), to be confirmed while wiring.
 
 ## Power
 
-- **VCC / GND:** 7–30 V DC input. Normal operation: **12 V 300 mA** supply.
-- **5V:** TBD (v1): input, output, or both? Used by the USB adapter when flashing.
+- **VCC / GND:** 7–30 V DC input. Normal operation: **12 V 300 mA** supply (a former antenna-amplifier adapter, plug cut off, bare ends in the screw terminal). Measured **11.6 V** at VCC while the board runs. Unloaded, the adapter's voltage wanders, which is normal for cheap adapters.
+- **5V:** probably **input only**. Measured 0 V while running from 12 V, so do not use it to power anything. The reading was taken with a faulty probe: TBD, re-check with new probe leads. Used by the USB adapter when flashing.
 
 > ⚠️ **One power source at a time.** Never connect the 12 V supply (VCC) and the USB adapter's +5V (5V) at the same time. Two sources can fight each other and damage the board or the PC's USB port.
 
 ### Power budget
 
 Rough peak current: ESP32 with Wi-Fi ~250 mA, plus ~70 mA per active relay coil.
-With a buck converter the 300 mA / 12 V supply has plenty of headroom. With a linear regulator it is tight when both relays are on.
-Symptom of too little power: random resets during Wi-Fi activity. TBD (v1): confirm the regulator type.
+The board has a buck converter, so at 12 V this is roughly 100–150 mA from the supply: the 300 mA supply has plenty of headroom, even with both relays on.
+Symptom of too little power: random resets during Wi-Fi activity.
 
 ## Programming: CP2102 USB-to-serial adapter
 
