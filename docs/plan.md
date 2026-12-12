@@ -9,12 +9,12 @@ The gecko's real lamp is irreplaceable, so new hardware behaviour is always test
 The board runs MicroPython, joins Wi-Fi and can be updated without the USB adapter.
 
 - [x] Flash MicroPython with `esptool` over USB
-- [ ] REPL works: toggle the onboard LED (GPIO23) by hand
+- [x] REPL works: toggle the onboard LED (GPIO23) by hand
 - [x] Connect to Wi-Fi on boot and print the IP address
 - [x] Enable WebREPL and upload a file over Wi-Fi
 - [x] Run from the 12 V supply with the USB adapter unplugged
 - [ ] Status LED: different patterns for *connecting*, *connected* and *failed*
-- [ ] Reconnect automatically when Wi-Fi drops
+- [x] Reconnect automatically when Wi-Fi drops
 
 **Done when:** the board runs from the 12 V supply only, with the USB adapter unplugged, and receives a code update over Wi-Fi.
 
