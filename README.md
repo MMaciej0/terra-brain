@@ -6,7 +6,8 @@ The goal is to control the **light** and the **misting pump**, then monitor **te
 
 ## Status
 
-🚧 **v1 in progress**: the board runs MicroPython, connects to Wi-Fi, accepts code updates over Wi-Fi and shows its status with the LED. No relay logic yet.
+- ✅ **v1, board online:** runs MicroPython, connects to Wi-Fi and reconnects by itself, accepts code updates over Wi-Fi, and shows its status with the LED.
+- 🚧 **v2, manual light control:** in progress. No relay logic yet.
 
 See the roadmap in [`docs/plan.md`](docs/plan.md).
 
@@ -27,23 +28,12 @@ ESP32_Relay X2 board (ESP32-WROOM-32E, 2 relays), 12 V supply, CP2102 USB-to-ser
 
 Pinout, wiring and power: [`docs/hardware.md`](docs/hardware.md).
 
-## Quick start (firmware)
+## Getting started
 
-Requirements: Python 3, Linux user in the `dialout` group (for USB serial access).
+Setup, flashing, uploading code and troubleshooting: [`firmware/README.md`](firmware/README.md).
 
-```sh
-cd firmware
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-
-cp src/credentials.example.py src/credentials.py   # then fill in real values
-```
-
-`src/credentials.py` holds the Wi-Fi and WebREPL passwords. It is gitignored, so never commit it.
-
-Flashing MicroPython and uploading code: see [`firmware/README.md`](firmware/README.md) (coming in v1).
+Passwords live in `firmware/src/credentials.py`. It is gitignored, so never commit it.
 
 ## Decisions
 
-Architecture decisions are recorded as short ADRs in [`docs/decisions/`](docs/decisions/).
+Architecture decisions will be recorded as short ADRs in `docs/decisions/`.
