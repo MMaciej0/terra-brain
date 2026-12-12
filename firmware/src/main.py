@@ -1,7 +1,10 @@
-import credentials
+import time
+
 import webrepl
-import wifi
 from machine import Pin
+
+import credentials
+import wifi
 
 HOSTNAME = "terra-brain"
 LED_PIN = 23
@@ -9,12 +12,18 @@ LED_PIN = 23
 led = Pin(LED_PIN, Pin.OUT)
 led.value(0)
 
-wlan = wifi.connect(
-    credentials.WIFI_SSID,
-    credentials.WIFI_PASSWORD,
-    hostname=HOSTNAME,
-)
+wlan = None
 
-if wlan is not None:
-    webrepl.start(password=credentials.WEBREPL_PASSWORD)
-    led.value(1)
+while wlan is None:
+    led.value(0)
+    wlan = wifi.connect(
+        credentials.WIFI_SSID,
+        credentials.WIFI_PASSWORD,
+        hostname=HOSTNAME,
+    )
+    if wlan is None:
+        time.sleep(5)
+
+
+webrepl.start(password=credentials.WEBREPL_PASSWORD)
+led.value(1)
