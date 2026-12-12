@@ -1,12 +1,11 @@
-import time
+import asyncio
 
 import network
 
 
-def connect(ssid, password, hostname, max_attempts=10):
+async def connect(wlan, ssid, password, hostname, max_attempts=10):
     """Connect to Wi-Fi as a station. Return the WLAN object, or None on timeout."""
     network.hostname(hostname)
-    wlan = network.WLAN(network.STA_IF)
     wlan.active(True)
 
     if wlan.isconnected():
@@ -19,7 +18,7 @@ def connect(ssid, password, hostname, max_attempts=10):
     while not wlan.isconnected() and attempt <= max_attempts:
         print(f"Connecting to Wi-Fi, attempt {attempt} of {max_attempts}")
         attempt += 1
-        time.sleep(1)
+        await asyncio.sleep(1)
 
     if wlan.isconnected():
         print(f"Connected to Wi-Fi. IP: {_ip_address(wlan)}")
