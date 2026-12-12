@@ -8,10 +8,14 @@ import credentials
 import wifi
 
 
-async def blink_led(pin):
+async def signal_wifi_status(wlan, led):
     while True:
-        pin.value(not pin.value())
-        await asyncio.sleep(0.5)
+        if wlan.isconnected():
+            led.value(1)
+        else:
+            led.value(not led.value())
+
+        await asyncio.sleep(1)
 
 
 HOSTNAME = "terra-brain"
@@ -23,7 +27,6 @@ led.value(0)
 wlan = None
 
 while wlan is None:
-    led.value(0)
     wlan = wifi.connect(
         credentials.WIFI_SSID,
         credentials.WIFI_PASSWORD,
@@ -34,5 +37,4 @@ while wlan is None:
 
 webrepl.start(password=credentials.WEBREPL_PASSWORD)
 
-# led.value(1)
-asyncio.run(blink_led(led))
+asyncio.run(signal_wifi_status(wlan, led))
