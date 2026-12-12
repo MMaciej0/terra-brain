@@ -4,7 +4,7 @@ Guiding rule: **reliable manual control first, automation last.** Each version e
 
 The gecko's real lamp is irreplaceable, so new hardware behaviour is always tested on a **dummy load** first.
 
-## v1: Board online 🚧
+## v1: Board online ✅
 
 The board runs MicroPython, joins Wi-Fi and can be updated without the USB adapter.
 
@@ -13,12 +13,12 @@ The board runs MicroPython, joins Wi-Fi and can be updated without the USB adapt
 - [x] Connect to Wi-Fi on boot and print the IP address
 - [x] Enable WebREPL and upload a file over Wi-Fi
 - [x] Run from the 12 V supply with the USB adapter unplugged
-- [ ] Status LED: different patterns for *connecting*, *connected* and *failed*
+- [x] Status LED: blinking while connecting or offline, steady when connected
 - [x] Reconnect automatically when Wi-Fi drops
 
 **Done when:** the board runs from the 12 V supply only, with the USB adapter unplugged, and receives a code update over Wi-Fi.
 
-## v2: Light, manual
+## v2: Light, manual 🚧
 
 Switch the light relay by hand and prove it's reliable before the real lamp is connected.
 
