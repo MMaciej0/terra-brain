@@ -22,7 +22,7 @@ The board runs MicroPython, joins Wi-Fi and can be updated without the USB adapt
 
 Switch the light relay by hand and prove it's reliable before the real lamp is connected.
 
-- [ ] Toggle relay 1 (GPIO16) from the REPL (audible click, no load)
+- [x] Toggle relay 1 (GPIO16) from the REPL (audible click, no load)
 - [ ] Check the relay contacts with a multimeter (COM–NO continuity when on)
 - [ ] Decide the relay state on boot and after a crash
 - [ ] Test with a dummy load (a cheap lamp of the same type)

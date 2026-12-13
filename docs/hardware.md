@@ -11,7 +11,7 @@ Items marked **TBD (vN)** are not known yet and get filled in by that version.
 | Buttons | **IO0** (boot mode), **EN** (reset) |
 | Power terminal | **VCC / GND / 5V** |
 | Voltage regulator | **Buck converter** (power inductor marked "100" = 10 µH next to the power terminal) |
-| Relay logic | TBD (v2): does GPIO HIGH switch the relay on, or LOW? |
+| Relay logic | **Active-high**: GPIO HIGH (`1`) switches the relay on, LOW (`0`) off. Tested on relay 1; relay 2 to be confirmed in v4. Relay 1 has its own LED, **D1** |
 
 ### Pinout
 
