@@ -23,8 +23,9 @@ The board runs MicroPython, joins Wi-Fi and can be updated without the USB adapt
 Switch the light relay by hand and prove it's reliable before the real lamp is connected.
 
 - [x] Toggle relay 1 (GPIO16) from the REPL (audible click, no load)
-- [ ] Check the relay contacts with a multimeter (COM–NO continuity when on)
-- [ ] Decide the relay state on boot and after a crash
+- [x] Check the relay contacts with a multimeter (on: COM–NO connected, off: COM–NC connected)
+- [x] Decide the relay state on boot: always off, lamp wired to NO
+- [ ] Handle a frozen program: the relay keeps its last state, so add a watchdog that restarts the board
 - [ ] Test with a dummy load (a cheap lamp of the same type)
 - [ ] Soak test: switch the dummy load daily for several days
 - [ ] Connect the real gecko lamp

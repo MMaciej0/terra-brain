@@ -82,8 +82,8 @@ charger ─► [female jack] ─ + ─► relay COM ─► relay NO/NC ─ + ─
 
 - Only the **+** wire is switched. **−** passes straight through. The lamp circuit is electrically separate from the board.
 - Barrel size: TBD (v2): 5.5 × 2.1 or 5.5 × 2.5 mm.
-- Polarity: TBD (v2): check the symbol on the charger.
-- NO vs NC: TBD (v2): decides whether the lamp is on or off when the board is off or rebooting.
+- Polarity: **center positive**. Measured 19–20 V DC at the charger with nothing connected. On both barrel adapters, red = center = **+** and black = outer = **−** (checked with a multimeter).
+- **NO (normally open)**: the lamp is off whenever the relay is off, including when the board has no power or is restarting. The light always starts **off** after a restart; someone has to turn it on again (the server can take over in v3).
 - Test order (see [plan](plan.md)): relay with no load → multimeter → adapter with a dummy load → real lamp.
 
 ### Water pump (relay 2)
