@@ -11,6 +11,7 @@ Pinout, wiring and power: [`../docs/hardware.md`](../docs/hardware.md).
 | `src/main.py` | Starts everything. Runs automatically when the board boots |
 | `src/wifi.py` | Connects to Wi-Fi |
 | `src/status_led.py` | Shows the Wi-Fi status on the onboard LED |
+| `src/light.py` | Switches the light relay: `on()`, `off()`, `is_on()` |
 | `src/credentials.example.py` | Template for `credentials.py` (passwords, gitignored) |
 | `tools/` | Helper scripts that run on the PC |
 | `requirements.txt` | PC tools: `esptool` (flashing), `mpremote` (USB access), editor stubs |
