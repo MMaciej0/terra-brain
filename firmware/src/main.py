@@ -5,6 +5,7 @@ import webrepl
 from machine import Pin
 
 import credentials
+import light  # noqa: F401  (switches the relay off at startup)
 import status_led
 import wifi
 
