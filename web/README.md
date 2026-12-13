@@ -2,4 +2,4 @@
 
 Web dashboard for monitoring the terrarium (temperature, humidity) and controlling the light and misting.
 
-**Status:** not started (planned for v2+). TypeScript, managed with pnpm (a pnpm workspace will be added at the repo root when this starts).
+**Status:** not started (v3). React with TypeScript, built with Vite and managed with pnpm, see [ADR-0003](../docs/decisions/0003-nestjs-postgres-react.md).

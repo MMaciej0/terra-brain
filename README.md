@@ -16,8 +16,8 @@ See the roadmap in [`docs/plan.md`](docs/plan.md).
 | Folder | What's inside | Tooling |
 |---|---|---|
 | [`firmware/`](firmware/) | MicroPython code for the board (`src/` is what gets uploaded) | Python venv, `esptool`, `mpremote` |
-| [`server/`](server/) | Backend for readings and schedules (planned) | TBD |
-| [`web/`](web/) | Web dashboard (planned) | TypeScript, pnpm |
+| [`server/`](server/) | Backend for control, readings and schedules (planned) | TypeScript, NestJS, Postgres |
+| [`web/`](web/) | Web dashboard (planned) | TypeScript, React, Vite |
 | [`docs/`](docs/) | Roadmap, hardware notes, decision records | Markdown |
 
 Each folder uses the tooling of its own language. There is no shared root build.
@@ -36,4 +36,4 @@ Passwords live in `firmware/src/credentials.py`. It is gitignored, so never comm
 
 ## Decisions
 
-Architecture decisions will be recorded as short ADRs in `docs/decisions/`.
+Architecture decisions are recorded as short ADRs in [`docs/decisions/`](docs/decisions/).

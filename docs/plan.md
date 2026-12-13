@@ -36,13 +36,20 @@ Switch the light relay by hand and prove it's reliable before the real lamp is c
 
 Turn the lamp on and off from a phone.
 
-- [ ] ADR: server language
-- [ ] ADR: how the board and server talk (e.g. HTTP or MQTT)
-- [ ] Server API: read the light state, set the light state
-- [ ] Board follows the server and reports its state
+- [x] Decide how the board and server talk: [MQTT](decisions/0001-mqtt-between-board-and-server.md)
+- [x] Decide where it runs: [shared VPS, separate stack](decisions/0002-separate-stack-on-a-shared-vps.md)
+- [x] Decide the server and web tools: [NestJS, Postgres, React](decisions/0003-nestjs-postgres-react.md)
+- [x] Decide how the page talks to the server: [WebSocket, session cookie](decisions/0004-websocket-and-session-cookie.md)
+- [ ] Run the broker on the laptop and send messages by hand
+- [ ] Board follows the broker and reports its state
+- [ ] Test TLS on the board (memory)
+- [ ] Server: create users by command, login and logout
+- [ ] Server WebSocket: send the light state and board status, accept light commands
 - [ ] Mobile-friendly web page with an on/off button
 - [ ] Show whether the board is online
-- [ ] Decide: home network only, or remote access too
+- [ ] TLS and passwords for the broker
+- [ ] Move the edge (Nginx, certbot) into its own repository
+- [ ] Deploy to the VPS
 
 **Done when:** the lamp is controlled from the phone for a week without problems.
 
