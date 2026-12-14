@@ -24,7 +24,7 @@ async def main():
     webrepl.start(password=credentials.WEBREPL_PASSWORD)
 
     wifi_status_signal = asyncio.create_task(status_led.signal_wifi_status(wlan, led))
-    asyncio.create_task(mqtt.subscribe_on_connect(client))
+    asyncio.create_task(mqtt.on_connect(client))
     asyncio.create_task(mqtt.handle_messages(client))
 
     # Only the first connection is retried here. Later, the library reconnects by itself.
