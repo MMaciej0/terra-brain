@@ -7,3 +7,6 @@ WIFI_PASSWORD = "your-wifi-password"
 
 # Used to upload code over Wi-Fi. Must be 4-9 characters.
 WEBREPL_PASSWORD = "secret12"
+
+# Address of the MQTT broker. In development, the laptop's address (`hostname -I`).
+MQTT_HOST = "192.168.1.100"

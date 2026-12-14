@@ -9,10 +9,10 @@ Pinout, wiring and power: [`../docs/hardware.md`](../docs/hardware.md).
 | Path | What it does |
 |---|---|
 | `src/main.py` | Starts everything. Runs automatically when the board boots |
-| `src/wifi.py` | Connects to Wi-Fi |
+| `src/mqtt.py` | Receives light commands over MQTT. The `mqtt_as` library it uses also manages Wi-Fi |
 | `src/status_led.py` | Shows the Wi-Fi status on the onboard LED |
 | `src/light.py` | Switches the light relay: `on()`, `off()`, `is_on()` |
-| `src/credentials.example.py` | Template for `credentials.py` (passwords, gitignored) |
+| `src/credentials.example.py` | Template for `credentials.py` (passwords and broker address, gitignored) |
 | `tools/` | Helper scripts that run on the PC |
 | `requirements.txt` | PC tools: `esptool` (flashing), `mpremote` (USB access), editor stubs |
 | `Makefile` | Shortcuts for all common commands |
@@ -59,6 +59,15 @@ Run all commands from `firmware/`. You need Python 3, `make` and `git`, and your
    sed -i 's/passwd:%s\." % (op, host, port, passwd)/passwd:***." % (op, host, port)/' ~/projects/tools/webrepl/webrepl_cli.py
    ```
 
+5. Optional, for the editor: copy the `mqtt_as` library to the PC, so VS Code can find the import. The folder is gitignored and is not uploaded.
+
+   ```sh
+   mkdir -p lib/mqtt_as
+   curl -L -o lib/mqtt_as/__init__.py https://raw.githubusercontent.com/peterhinch/micropython-mqtt/master/mqtt_as/__init__.py
+   ```
+
+   Then add `firmware/lib` to `python.analysis.extraPaths` in `.vscode/settings.json`.
+
 ## First flash (over USB)
 
 Only needed for a new board, or to start from scratch. **This erases everything on the board.**
@@ -72,13 +81,19 @@ Only needed for a new board, or to start from scratch. **This erases everything 
    ```
 
 4. Tap **EN** to start MicroPython. If the board doesn't respond, power-cycle it.
-5. Upload the code:
+5. Install the MQTT library on the board. Without it, `main.py` crashes at startup.
+
+   ```sh
+   .venv/bin/mpremote connect /dev/ttyUSB0 mip install github:peterhinch/micropython-mqtt
+   ```
+
+6. Upload the code:
 
    ```sh
    make deploy-usb
    ```
 
-6. When the LED is steady, disconnect the adapter and plug in the 12 V supply. From now on, updates go over Wi-Fi.
+7. When the LED is steady, disconnect the adapter and plug in the 12 V supply. From now on, updates go over Wi-Fi.
 
 ## Daily work (over Wi-Fi)
 
@@ -102,6 +117,8 @@ make repl                  # open a Python prompt on the board
 |---|---|
 | `terra-brain.local` not found | Wait for a steady LED. If it still fails, use the IP address: `make deploy HOST=192.168.x.x` |
 | `Connection reset by peer` on upload | The board probably has a different WebREPL password than your `credentials.py`. Run `make deploy-usb` |
+| Uploads fail now and then | Check that the MQTT broker is running. While it is down, the board keeps dropping and rejoining Wi-Fi |
+| LED is steady, but the light ignores commands | The LED shows only Wi-Fi. Check that the broker is running and that `MQTT_HOST` is still the right address |
 | LED keeps blinking | Check the router and the Wi-Fi name and password. The board supports 2.4 GHz only |
 | Board never comes online after an upload | Unplug 12 V, connect the CP2102, then `make monitor` to see the error and `make deploy-usb` to upload a fix |
 | `esptool` can't connect | Repeat the button sequence: hold **IO0**, tap **EN**, release **IO0**. It's needed before every `esptool` command |

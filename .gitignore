@@ -5,6 +5,7 @@ __pycache__/
 firmware/.venv/
 firmware/src/credentials.py
 firmware/src/webrepl_cfg.py
+firmware/lib/
 
 # environment
 .env
