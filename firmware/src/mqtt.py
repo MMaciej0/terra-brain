@@ -8,6 +8,7 @@ config["server"] = credentials.MQTT_HOST
 config["queue_len"] = 1
 
 LIGHT_SET_TOPIC = "terra/light/set"
+LIGHT_STATE_TOPIC = "terra/light/state"
 
 
 async def handle_messages(client):
@@ -21,10 +22,17 @@ async def handle_messages(client):
 
         if message == "on":
             light.on()
+            await publish_light_state(client)
         elif message == "off":
             light.off()
+            await publish_light_state(client)
         else:
             print(f"Unknown light command: {message}")
+
+
+async def publish_light_state(client):
+    state = "on" if light.is_on() else "off"
+    await client.publish(LIGHT_STATE_TOPIC, state, retain=True, qos=1)
 
 
 async def subscribe_on_connect(client):
@@ -32,6 +40,7 @@ async def subscribe_on_connect(client):
         await client.up.wait()  # Wait on an Event
         client.up.clear()
         await client.subscribe(LIGHT_SET_TOPIC, 1)
+        await publish_light_state(client)
 
 
 def create_client():
