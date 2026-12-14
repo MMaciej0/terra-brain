@@ -40,8 +40,9 @@ Turn the lamp on and off from a phone.
 - [x] Decide where it runs: [shared VPS, separate stack](decisions/0002-separate-stack-on-a-shared-vps.md)
 - [x] Decide the server and web tools: [NestJS, Postgres, React](decisions/0003-nestjs-postgres-react.md)
 - [x] Decide how the page talks to the server: [WebSocket, session cookie](decisions/0004-websocket-and-session-cookie.md)
-- [ ] Run the broker on the laptop and send messages by hand
-- [ ] Board follows the broker and reports its state
+- [x] Run the broker on the laptop and send messages by hand
+- [x] Board follows light commands from the broker, also after a power cut or a broker restart
+- [ ] Board reports the light's real state and whether it is online
 - [ ] Test TLS on the board (memory)
 - [ ] Server: create users by command, login and logout
 - [ ] Server WebSocket: send the light state and board status, accept light commands
