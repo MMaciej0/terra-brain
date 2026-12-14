@@ -42,7 +42,8 @@ Turn the lamp on and off from a phone.
 - [x] Decide how the page talks to the server: [WebSocket, session cookie](decisions/0004-websocket-and-session-cookie.md)
 - [x] Run the broker on the laptop and send messages by hand
 - [x] Board follows light commands from the broker, also after a power cut or a broker restart
-- [ ] Board reports the light's real state and whether it is online
+- [x] Board reports the light's real state and whether it is online
+- [ ] Repeat the router restart test with MQTT
 - [ ] Test TLS on the board (memory)
 - [ ] Server: create users by command, login and logout
 - [ ] Server WebSocket: send the light state and board status, accept light commands
