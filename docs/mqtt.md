@@ -5,9 +5,12 @@ How the server and the board talk. The reasons are in [ADR-0001](decisions/0001-
 | Topic | Direction | Message | Retained |
 |---|---|---|---|
 | `terra/light/set` | server → board | `on` or `off` | yes |
+| `terra/light/state` | board → server | `on` or `off` | yes |
 
 - **Retained** means the broker keeps the last message. After a power cut the light starts off, then the board reconnects and follows the last command.
-- The board ignores any other message on this topic and prints it to its console.
+- `set` is what the light **should** be, `state` is what the relay **really** is. A command is done only when the board confirms it on `state`.
+- The board reports its state after every valid command and after every connection. The same state can arrive more than once, so the server must not treat a message as a change.
+- The board ignores any other message on `terra/light/set` and prints it to its console.
 
 ## Local broker
 
