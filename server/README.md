@@ -10,7 +10,7 @@ Everything runs in Docker. From the repo root:
 
 ```bash
 docker compose -f docker-compose-dev.yml up -d          # broker + server
-docker compose -f docker-compose-dev.yml logs -f server # watch Nest's output
+docker logs -f terra-server                             # watch Nest's output
 docker compose -f docker-compose-dev.yml down           # stop everything
 ```
 
