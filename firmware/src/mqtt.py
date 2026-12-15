@@ -1,3 +1,5 @@
+import json
+
 import credentials
 import light
 from mqtt_as import MQTTClient, config
@@ -11,31 +13,44 @@ config["wifi_pw"] = credentials.WIFI_PASSWORD
 config["server"] = credentials.MQTT_HOST
 config["queue_len"] = 1
 config["keepalive"] = 20
-config["will"] = (STATUS_TOPIC, "offline", True, 1)
+config["will"] = (STATUS_TOPIC, json.dumps({"state": "offline"}), True, 1)
 
 
 async def handle_messages(client):
     """Switch the light when a command arrives. Runs forever."""
     async for topic, msg, _retained in client.queue:
         topic = topic.decode()
-        message = msg.decode()
 
         if topic != LIGHT_SET_TOPIC:
             continue
 
-        if message == "on":
+        try:
+            data = json.loads(msg)
+        except ValueError:
+            print("Not valid JSON:", msg)
+            continue
+
+        if not isinstance(data, dict):
+            print("Data need to be valid key value pair JSON")
+            continue
+
+        state = data.get("state")
+
+        if state == "on":
             light.on()
             await publish_light_state(client)
-        elif message == "off":
+        elif state == "off":
             light.off()
             await publish_light_state(client)
         else:
-            print(f"Unknown light command: {message}")
+            print(f"Unknown light command: {state}")
 
 
 async def publish_light_state(client):
     state = "on" if light.is_on() else "off"
-    await client.publish(LIGHT_STATE_TOPIC, state, retain=True, qos=1)
+    await client.publish(
+        LIGHT_STATE_TOPIC, json.dumps({"state": state}), retain=True, qos=1
+    )
 
 
 async def on_connect(client):
@@ -44,7 +59,9 @@ async def on_connect(client):
         client.up.clear()
         await client.subscribe(LIGHT_SET_TOPIC, 1)
         await publish_light_state(client)
-        await client.publish(STATUS_TOPIC, "online", retain=True, qos=1)
+        await client.publish(
+            STATUS_TOPIC, json.dumps({"state": "online"}), retain=True, qos=1
+        )
 
 
 def create_client():
