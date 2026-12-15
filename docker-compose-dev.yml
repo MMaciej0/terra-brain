@@ -6,3 +6,17 @@ services:
       - "1883:1883"
     volumes:
       - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+
+  server:
+    build:
+      context: ./server
+      target: dev
+    ports:
+      - "3000:3000"
+    volumes:
+      # Your code, live: edits on the laptop restart Nest in the container.
+      - ./server:/app
+      # Keep the container's own node_modules; don't use the laptop's.
+      - /app/node_modules
+    depends_on:
+      - mosquitto

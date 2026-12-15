@@ -7,6 +7,15 @@ firmware/src/credentials.py
 firmware/src/webrepl_cfg.py
 firmware/lib/
 
+# node (server, web)
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# NestJS agent skills: installed locally with `npx @nestjs/skills add --agent claude`
+server/.claude/
+
 # environment
 .env
 .env.*
