@@ -16,7 +16,8 @@ WORKDIR /app
 
 # Package files first: Docker caches this layer, so changing only .ts files
 # doesn't reinstall everything.
-COPY --chown=node:node package.json pnpm-lock.yaml ./
+COPY --chown=node:node package.json ./
+COPY --chown=node:node pnpm-lock.yaml ./
 RUN pnpm install --frozen-lockfile
 
 COPY --chown=node:node . .

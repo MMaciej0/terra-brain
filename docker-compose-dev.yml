@@ -19,5 +19,11 @@ services:
       - ./server:/app
       # Keep the container's own node_modules; don't use the laptop's.
       - /app/node_modules
+    # Install on every start, so after a git pull with new packages a restart is enough.
+    command: sh -c "pnpm install --frozen-lockfile && pnpm start:dev"
+    environment:
+      # Keep pnpm's store inside the container. node_modules is its own volume (another
+      # filesystem), so pnpm would otherwise create a new store there and refuse to install.
+      - pnpm_config_store_dir=/home/node/.local/share/pnpm/store
     depends_on:
       - mosquitto

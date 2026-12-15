@@ -28,13 +28,11 @@ docker compose -f docker-compose-dev.yml exec server pnpm add <package>
 docker compose -f docker-compose-dev.yml exec server pnpm exec nest g module <name>
 ```
 
-After changing `package.json` or `pnpm-lock.yaml` on the laptop (for example after a `git pull`), rebuild the image and refresh the container's `node_modules`:
+The container runs `pnpm install` every time it starts. So after a `git pull` with new packages, or a `pnpm add` on the laptop, a restart is enough:
 
 ```bash
-docker compose -f docker-compose-dev.yml up -d --build -V server
+docker compose -f docker-compose-dev.yml restart server
 ```
-
-`-V` matters: without it, Compose keeps the old `node_modules` volume and new packages are missing.
 
 ## Code layout
 
