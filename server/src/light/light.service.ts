@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { ClientProxy, MqttRecordBuilder } from '@nestjs/microservices';
-import { LightState } from './types.js';
+import type { LightState } from './light.schemas.js';
 
 @Injectable()
 export class LightService {

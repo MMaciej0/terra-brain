@@ -1,6 +1,5 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { LightService } from './light.service.js';
-import { LightState } from './types.js';
 import { MqttRecord } from '@nestjs/microservices';
 import type { Mock } from 'vitest';
 
@@ -20,7 +19,7 @@ describe('LightService', () => {
 
   describe('setState', () => {
     it('publishes state on terra/light/set topic', () => {
-      const state = LightState.on;
+      const state = 'on';
       const result = service.setState(state);
 
       expect(result).toEqual({ state });

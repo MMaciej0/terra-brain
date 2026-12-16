@@ -1,15 +1,13 @@
-import { Body, Controller, ParseEnumPipe, Post } from '@nestjs/common';
-import { LightState } from './types.js';
+import { Body, Controller, Post } from '@nestjs/common';
 import { LightService } from './light.service.js';
+import { type SetLightBody, setLightBodySchema } from './light.schemas.js';
 
 @Controller('light')
 export class LightController {
   constructor(private readonly lightService: LightService) {}
 
   @Post('/set')
-  setLightState(
-    @Body('state', new ParseEnumPipe(LightState)) state: LightState,
-  ) {
-    return this.lightService.setState(state);
+  setLightState(@Body({ schema: setLightBodySchema }) body: SetLightBody) {
+    return this.lightService.setState(body.state);
   }
 }

@@ -1,7 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { LightController } from './light.controller.js';
 import { LightService } from './light.service.js';
-import { LightState } from './types.js';
 import type { Mocked } from 'vitest';
 
 describe('LightController', () => {
@@ -23,8 +22,8 @@ describe('LightController', () => {
 
   describe('setLightState', () => {
     it('returns new light state which is same as sent body', () => {
-      lightService.setState.mockReturnValue({ state: LightState.on });
-      const result = controller.setLightState(LightState.on);
+      lightService.setState.mockReturnValue({ state: 'on' });
+      const result = controller.setLightState({ state: 'on' });
 
       expect(lightService.setState).toHaveBeenCalledWith('on');
       expect(result).toEqual({ state: 'on' });
