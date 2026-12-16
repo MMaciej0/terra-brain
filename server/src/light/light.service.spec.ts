@@ -19,10 +19,8 @@ describe('LightService', () => {
 
   describe('setState', () => {
     it('publishes state on terra/light/set topic', () => {
-      const state = 'on';
-      const result = service.setState(state);
+      service.setState('on');
 
-      expect(result).toEqual({ state });
       expect(emit).toHaveBeenCalledWith(
         'terra/light/set',
         new MqttRecord({ state: 'on' }, { qos: 1, retain: true }),

@@ -21,12 +21,11 @@ describe('LightController', () => {
   });
 
   describe('setLightState', () => {
-    it('returns new light state which is same as sent body', () => {
-      lightService.setState.mockReturnValue({ state: 'on' });
-      const result = controller.setLightState({ state: 'on' });
+    it('passes the state from the body to the service', () => {
+      controller.setLightState({ state: 'on' });
 
       expect(lightService.setState).toHaveBeenCalledWith('on');
-      expect(result).toEqual({ state: 'on' });
+      expect(lightService.setState).toHaveBeenCalledTimes(1);
     });
   });
 });

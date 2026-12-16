@@ -6,12 +6,11 @@ import type { LightState } from './light.schemas.js';
 export class LightService {
   constructor(@Inject('MQTT_CLIENT') private readonly client: ClientProxy) {}
 
-  setState(state: LightState) {
+  setState(state: LightState): void {
     const payload = new MqttRecordBuilder({ state })
       .setQoS(1)
       .setRetain(true)
       .build();
     this.client.emit('terra/light/set', payload);
-    return { state };
   }
 }

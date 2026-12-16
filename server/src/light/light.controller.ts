@@ -1,4 +1,4 @@
-import { Body, Controller, Post } from '@nestjs/common';
+import { Body, Controller, HttpCode, Post } from '@nestjs/common';
 import { LightService } from './light.service.js';
 import { type SetLightBody, setLightBodySchema } from './light.schemas.js';
 
@@ -7,7 +7,8 @@ export class LightController {
   constructor(private readonly lightService: LightService) {}
 
   @Post('/set')
+  @HttpCode(202)
   setLightState(@Body({ schema: setLightBodySchema }) body: SetLightBody) {
-    return this.lightService.setState(body.state);
+    this.lightService.setState(body.state);
   }
 }
