@@ -5,13 +5,10 @@ import type { Mocked } from 'vitest';
 
 describe('LightController', () => {
   let controller: LightController;
-  let lightService: Mocked<Pick<LightService, 'sendCommand' | 'updateState'>>;
+  let lightService: Mocked<Pick<LightService, 'updateState'>>;
 
   beforeEach(async () => {
-    lightService = {
-      sendCommand: vi.fn(),
-      updateState: vi.fn(),
-    };
+    lightService = { updateState: vi.fn() };
 
     const module: TestingModule = await Test.createTestingModule({
       controllers: [LightController],
@@ -19,15 +16,6 @@ describe('LightController', () => {
     }).compile();
 
     controller = module.get<LightController>(LightController);
-  });
-
-  describe('setLightState', () => {
-    it('passes the state from the body to the service', () => {
-      controller.setLightState({ state: 'on' });
-
-      expect(lightService.sendCommand).toHaveBeenCalledWith('on');
-      expect(lightService.sendCommand).toHaveBeenCalledTimes(1);
-    });
   });
 
   describe('handleLightState', () => {

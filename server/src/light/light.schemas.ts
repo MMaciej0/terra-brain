@@ -4,9 +4,9 @@ import { z } from 'zod';
 export const lightStateSchema = z.enum(['on', 'off']);
 export type LightState = z.infer<typeof lightStateSchema>;
 
-/** Body of POST /light/set. */
-export const setLightBodySchema = z.object({ state: lightStateSchema });
-export type SetLightBody = z.infer<typeof setLightBodySchema>;
+/** Socket command `light:set`, sent from the page to the server. */
+export const setLightCommandSchema = z.object({ state: lightStateSchema });
+export type SetLightCommand = z.infer<typeof setLightCommandSchema>;
 
 /** Message the board publishes on terra/light/state. */
 export const lightStateMessageSchema = z.object({ state: lightStateSchema });

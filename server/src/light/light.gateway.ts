@@ -8,7 +8,7 @@ import {
 import { LightService } from './light.service.js';
 import type { Server, Socket } from 'socket.io';
 import {
-  setLightBodySchema,
+  setLightCommandSchema,
   type ReportedLightStateMessage,
 } from './light.schemas.js';
 import type { CommandAck } from '../common/command-ack.js';
@@ -34,7 +34,7 @@ export class LightGateway implements OnGatewayConnection, OnGatewayInit {
 
   @SubscribeMessage('light:set')
   handleSetLightMessage(@MessageBody() data: unknown): CommandAck {
-    const validated = setLightBodySchema.safeParse(data);
+    const validated = setLightCommandSchema.safeParse(data);
 
     if (!validated.success) {
       return { ok: false, error: z.prettifyError(validated.error) };
