@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ClientsModule, Transport } from '@nestjs/microservices';
 import { DataOnlySerializer } from './data-only.serializer.js';
+import { MqttConnectionService } from './mqtt-connection.service.js';
 
 const mqttClientModule = ClientsModule.register([
   {
@@ -17,5 +18,6 @@ const mqttClientModule = ClientsModule.register([
 @Module({
   imports: [mqttClientModule],
   exports: [mqttClientModule],
+  providers: [MqttConnectionService],
 })
 export class MqttModule {}

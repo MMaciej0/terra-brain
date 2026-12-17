@@ -1,15 +1,26 @@
 import { Test, TestingModule } from '@nestjs/testing';
+import { Subject } from 'rxjs';
 import { BoardService } from './board.service.js';
 
 describe('BoardService', () => {
   let service: BoardService;
+  let brokerStatus: Subject<string>;
 
   beforeEach(async () => {
+    // A fake client: the test pushes connection statuses into this Subject.
+    // Plain strings, because Nest's MqttStatus is a const enum the tests can't use as values.
+    brokerStatus = new Subject<string>();
+
     const module: TestingModule = await Test.createTestingModule({
-      providers: [BoardService],
+      providers: [
+        BoardService,
+        { provide: 'MQTT_CLIENT', useValue: { status: brokerStatus } },
+      ],
     }).compile();
 
     service = module.get<BoardService>(BoardService);
+    // Nest calls this only when a real app starts, so the test calls it itself.
+    service.onModuleInit();
   });
 
   describe('status', () => {
@@ -22,6 +33,27 @@ describe('BoardService', () => {
       service.updateStatus('offline');
 
       expect(service.getStatus()).toBe('offline');
+    });
+  });
+
+  describe('broker connection', () => {
+    it.each(['reconnecting', 'closed', 'disconnected'])(
+      'forgets the status when the connection is %s',
+      (status) => {
+        service.updateStatus('online');
+
+        brokerStatus.next(status);
+
+        expect(service.getStatus()).toBe('unknown');
+      },
+    );
+
+    it('keeps the status when the connection is back', () => {
+      service.updateStatus('online');
+
+      brokerStatus.next('connected');
+
+      expect(service.getStatus()).toBe('online');
     });
   });
 });
