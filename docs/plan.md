@@ -45,7 +45,7 @@ Turn the lamp on and off from a phone.
 - [x] Board reports the light's real state and whether it is online
 - [ ] Repeat the router restart test with MQTT
 - [x] Server: NestJS app running in Docker next to the broker
-- [ ] Server: receive the light state and board status, send light commands over MQTT
+- [x] Server: receive the light state and board status, send light commands over MQTT
 - [ ] Test TLS on the board (memory)
 - [ ] Server: create users by command, login and logout
 - [ ] Server WebSocket: send the light state and board status, accept light commands
