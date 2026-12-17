@@ -47,4 +47,24 @@ describe('LightService', () => {
       expect(service.getState()).toBe('unknown');
     });
   });
+
+  describe('board status', () => {
+    it('is unknown until the first status message', () => {
+      expect(service.getBoardStatus()).toBe('unknown');
+    });
+
+    it('returns the last status reported', () => {
+      service.updateBoardStatus('online');
+      service.updateBoardStatus('offline');
+
+      expect(service.getBoardStatus()).toBe('offline');
+    });
+
+    it('keeps the last known light state when the board goes offline', () => {
+      service.updateState('on');
+      service.updateBoardStatus('offline');
+
+      expect(service.getState()).toBe('on');
+    });
+  });
 });

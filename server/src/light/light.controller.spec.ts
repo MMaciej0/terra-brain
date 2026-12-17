@@ -5,12 +5,15 @@ import type { Mocked } from 'vitest';
 
 describe('LightController', () => {
   let controller: LightController;
-  let lightService: Mocked<Pick<LightService, 'sendCommand' | 'updateState'>>;
+  let lightService: Mocked<
+    Pick<LightService, 'sendCommand' | 'updateState' | 'updateBoardStatus'>
+  >;
 
   beforeEach(async () => {
     lightService = {
       sendCommand: vi.fn(),
       updateState: vi.fn(),
+      updateBoardStatus: vi.fn(),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -47,6 +50,26 @@ describe('LightController', () => {
       controller.handleLightState(data);
 
       expect(lightService.updateState).not.toHaveBeenCalled();
+    });
+  });
+
+  describe('handleBoardStatus', () => {
+    it('passes a valid status message to the service', () => {
+      controller.handleBoardStatus({ state: 'offline' });
+
+      expect(lightService.updateBoardStatus).toHaveBeenCalledWith('offline');
+      expect(lightService.updateBoardStatus).toHaveBeenCalledTimes(1);
+    });
+
+    it.each([
+      ['an unknown status', { state: 'sleeping' }],
+      ['a light state', { state: 'on' }],
+      ['a missing state', {}],
+      ['plain text', 'online'],
+    ])('ignores %s', (_name, data) => {
+      controller.handleBoardStatus(data);
+
+      expect(lightService.updateBoardStatus).not.toHaveBeenCalled();
     });
   });
 });
