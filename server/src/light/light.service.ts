@@ -1,5 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { ClientProxy, MqttRecordBuilder } from '@nestjs/microservices';
+import { BehaviorSubject } from 'rxjs';
 import type { LightState } from './light.schemas.js';
 
 @Injectable()
@@ -8,7 +9,12 @@ export class LightService {
    * Last state the board reported; 'unknown' until its first message after startup.
    * Only trustworthy while the board is online (see BoardService).
    */
-  private state: LightState | 'unknown' = 'unknown';
+  private readonly state = new BehaviorSubject<LightState | 'unknown'>(
+    'unknown',
+  );
+
+  /** Emits the current state to each new subscriber, then every change. Read-only for others. */
+  readonly state$ = this.state.asObservable();
 
   constructor(@Inject('MQTT_CLIENT') private readonly client: ClientProxy) {}
 
@@ -23,10 +29,10 @@ export class LightService {
 
   /** Remembers the state the board reported. */
   updateState(state: LightState): void {
-    this.state = state;
+    this.state.next(state);
   }
 
-  getState(): typeof this.state {
-    return this.state;
+  getState(): LightState | 'unknown' {
+    return this.state.getValue();
   }
 }

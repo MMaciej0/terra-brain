@@ -30,8 +30,16 @@ describe('LightService', () => {
   });
 
   describe('state', () => {
+    let received: string[];
+
+    beforeEach(() => {
+      received = [];
+      service.state$.subscribe((s) => received.push(s));
+    });
+
     it('is unknown until the board reports it', () => {
       expect(service.getState()).toBe('unknown');
+      expect(received).toEqual(['unknown']);
     });
 
     it('returns the last state the board reported', () => {
@@ -39,12 +47,14 @@ describe('LightService', () => {
       service.updateState('off');
 
       expect(service.getState()).toBe('off');
+      expect(received).toEqual(['unknown', 'on', 'off']);
     });
 
     it('does not change when a command is sent', () => {
       service.sendCommand('on');
 
       expect(service.getState()).toBe('unknown');
+      expect(received).toEqual(['unknown']);
     });
   });
 });
