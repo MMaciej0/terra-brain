@@ -1,10 +1,14 @@
-import { OnGatewayConnection, WebSocketGateway } from '@nestjs/websockets';
+import {
+  OnGatewayConnection,
+  OnGatewayInit,
+  WebSocketGateway,
+} from '@nestjs/websockets';
 import { LightService } from './light.service.js';
-import type { Socket } from 'socket.io';
+import type { Server, Socket } from 'socket.io';
 import type { ReportedLightStateMessage } from './light.schemas.js';
 
 @WebSocketGateway()
-export class LightGateway implements OnGatewayConnection {
+export class LightGateway implements OnGatewayConnection, OnGatewayInit {
   constructor(private readonly lightService: LightService) {}
 
   handleConnection(client: Socket): void {
@@ -12,5 +16,12 @@ export class LightGateway implements OnGatewayConnection {
       state: this.lightService.getState(),
     };
     client.emit('light', payload);
+  }
+
+  afterInit(server: Server): void {
+    this.lightService.state$.subscribe((state) => {
+      const payload: ReportedLightStateMessage = { state };
+      server.emit('light', payload);
+    });
   }
 }

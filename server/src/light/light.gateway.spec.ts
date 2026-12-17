@@ -2,19 +2,27 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { LightGateway } from './light.gateway.js';
 import { LightService } from './light.service.js';
 import type { Mock, Mocked } from 'vitest';
-import type { Socket } from 'socket.io';
+import type { Server, Socket } from 'socket.io';
+import { Subject } from 'rxjs';
+import type { ReportedLightState } from './light.schemas.js';
 
 describe('LightGateway', () => {
   let gateway: LightGateway;
-  let emit: Mock;
+  let clientEmit: Mock;
   let socket: Socket;
-  let lightService: Mocked<Pick<LightService, 'getState'>>;
+  let state$: Subject<ReportedLightState>;
+  let serverEmit: Mock;
+  let server: Server;
+  let lightService: Mocked<Pick<LightService, 'getState' | 'state$'>>;
 
   beforeEach(async () => {
-    emit = vi.fn();
+    clientEmit = vi.fn();
+    serverEmit = vi.fn();
     // A real Socket has many fields; the gateway only calls emit.
-    socket = { emit } as unknown as Socket;
-    lightService = { getState: vi.fn() };
+    socket = { emit: clientEmit } as unknown as Socket;
+    server = { emit: serverEmit } as unknown as Server;
+    state$ = new Subject();
+    lightService = { getState: vi.fn(), state$ };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -32,8 +40,25 @@ describe('LightGateway', () => {
 
       gateway.handleConnection(socket);
 
-      expect(emit).toHaveBeenCalledWith('light', { state: 'on' });
-      expect(emit).toHaveBeenCalledTimes(1);
+      expect(clientEmit).toHaveBeenCalledWith('light', { state: 'on' });
+      expect(clientEmit).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('afterInit', () => {
+    it('sends nothing until the state changes', () => {
+      gateway.afterInit(server);
+
+      expect(serverEmit).not.toHaveBeenCalled();
+    });
+
+    it('broadcasts every light state change to all pages', () => {
+      gateway.afterInit(server);
+
+      state$.next('on');
+
+      expect(serverEmit).toHaveBeenCalledWith('light', { state: 'on' });
+      expect(serverEmit).toHaveBeenCalledTimes(1);
     });
   });
 });
