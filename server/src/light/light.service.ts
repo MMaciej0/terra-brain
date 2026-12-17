@@ -1,14 +1,14 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { ClientProxy, MqttRecordBuilder } from '@nestjs/microservices';
-import type { BoardStatus, LightState } from './light.schemas.js';
+import type { LightState } from './light.schemas.js';
 
 @Injectable()
 export class LightService {
-  /** Last state the board reported; 'unknown' until its first message after startup. */
+  /**
+   * Last state the board reported; 'unknown' until its first message after startup.
+   * Only trustworthy while the board is online (see BoardService).
+   */
   private state: LightState | 'unknown' = 'unknown';
-
-  /** Last board status from terra/status; 'unknown' until its first message after startup. */
-  private boardStatus: BoardStatus | 'unknown' = 'unknown';
 
   constructor(@Inject('MQTT_CLIENT') private readonly client: ClientProxy) {}
 
@@ -28,14 +28,5 @@ export class LightService {
 
   getState(): typeof this.state {
     return this.state;
-  }
-
-  /** Remembers whether the board is online. While it's offline, the light state is only the last known one. */
-  updateBoardStatus(status: BoardStatus): void {
-    this.boardStatus = status;
-  }
-
-  getBoardStatus(): typeof this.boardStatus {
-    return this.boardStatus;
   }
 }

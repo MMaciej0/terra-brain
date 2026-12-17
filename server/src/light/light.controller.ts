@@ -4,7 +4,6 @@ import {
   type SetLightBody,
   setLightBodySchema,
   lightStateMessageSchema,
-  boardStatusMessageSchema,
 } from './light.schemas.js';
 import { EventPattern, Payload } from '@nestjs/microservices';
 
@@ -30,17 +29,5 @@ export class LightController {
     }
 
     this.lightService.updateState(validated.data.state);
-  }
-
-  @EventPattern<string>('terra/status')
-  handleBoardStatus(@Payload() data: unknown) {
-    const validated = boardStatusMessageSchema.safeParse(data);
-
-    if (!validated.success) {
-      this.logger.warn(`Ignored invalid board status: ${JSON.stringify(data)}`);
-      return;
-    }
-
-    this.lightService.updateBoardStatus(validated.data.state);
   }
 }
