@@ -13,7 +13,9 @@ describe('LightGateway', () => {
   let state$: Subject<ReportedLightState>;
   let serverEmit: Mock;
   let server: Server;
-  let lightService: Mocked<Pick<LightService, 'getState' | 'state$'>>;
+  let lightService: Mocked<
+    Pick<LightService, 'getState' | 'state$' | 'sendCommand'>
+  >;
 
   beforeEach(async () => {
     clientEmit = vi.fn();
@@ -22,7 +24,7 @@ describe('LightGateway', () => {
     socket = { emit: clientEmit } as unknown as Socket;
     server = { emit: serverEmit } as unknown as Server;
     state$ = new Subject();
-    lightService = { getState: vi.fn(), state$ };
+    lightService = { getState: vi.fn(), state$, sendCommand: vi.fn() };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -59,6 +61,24 @@ describe('LightGateway', () => {
 
       expect(serverEmit).toHaveBeenCalledWith('light', { state: 'on' });
       expect(serverEmit).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('handleSetLightMessage', () => {
+    it('sends a valid command to the board and acks ok', () => {
+      const ack = gateway.handleSetLightMessage({ state: 'on' });
+
+      expect(lightService.sendCommand).toHaveBeenCalledWith('on');
+      expect(lightService.sendCommand).toHaveBeenCalledTimes(1);
+      expect(ack).toEqual({ ok: true });
+    });
+
+    it('rejects an invalid command without sending it', () => {
+      const ack = gateway.handleSetLightMessage({ state: 'dim' });
+
+      expect(lightService.sendCommand).not.toHaveBeenCalled();
+      // Only check that there is an error text; its exact wording belongs to Zod.
+      expect(ack).toEqual({ ok: false, error: expect.any(String) });
     });
   });
 });
