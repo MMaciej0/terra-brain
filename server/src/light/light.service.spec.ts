@@ -17,15 +17,34 @@ describe('LightService', () => {
     service = module.get<LightService>(LightService);
   });
 
-  describe('setState', () => {
+  describe('sendCommand', () => {
     it('publishes state on terra/light/set topic', () => {
-      service.setState('on');
+      service.sendCommand('on');
 
       expect(emit).toHaveBeenCalledWith(
         'terra/light/set',
         new MqttRecord({ state: 'on' }, { qos: 1, retain: true }),
       );
       expect(emit).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('state', () => {
+    it('is unknown until the board reports it', () => {
+      expect(service.getState()).toBe('unknown');
+    });
+
+    it('returns the last state the board reported', () => {
+      service.updateState('on');
+      service.updateState('off');
+
+      expect(service.getState()).toBe('off');
+    });
+
+    it('does not change when a command is sent', () => {
+      service.sendCommand('on');
+
+      expect(service.getState()).toBe('unknown');
     });
   });
 });

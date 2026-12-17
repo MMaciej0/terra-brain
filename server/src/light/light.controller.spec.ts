@@ -5,11 +5,12 @@ import type { Mocked } from 'vitest';
 
 describe('LightController', () => {
   let controller: LightController;
-  let lightService: Mocked<Pick<LightService, 'setState'>>;
+  let lightService: Mocked<Pick<LightService, 'sendCommand' | 'updateState'>>;
 
   beforeEach(async () => {
     lightService = {
-      setState: vi.fn(),
+      sendCommand: vi.fn(),
+      updateState: vi.fn(),
     };
 
     const module: TestingModule = await Test.createTestingModule({
@@ -24,8 +25,28 @@ describe('LightController', () => {
     it('passes the state from the body to the service', () => {
       controller.setLightState({ state: 'on' });
 
-      expect(lightService.setState).toHaveBeenCalledWith('on');
-      expect(lightService.setState).toHaveBeenCalledTimes(1);
+      expect(lightService.sendCommand).toHaveBeenCalledWith('on');
+      expect(lightService.sendCommand).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('handleLightState', () => {
+    it('passes a valid board message to the service', () => {
+      controller.handleLightState({ state: 'on' });
+
+      expect(lightService.updateState).toHaveBeenCalledWith('on');
+      expect(lightService.updateState).toHaveBeenCalledTimes(1);
+    });
+
+    it.each([
+      ['an unknown state', { state: 'blue' }],
+      ['a missing state', {}],
+      ['plain text', 'on'],
+      ['null', null],
+    ])('ignores %s', (_name, data) => {
+      controller.handleLightState(data);
+
+      expect(lightService.updateState).not.toHaveBeenCalled();
     });
   });
 });

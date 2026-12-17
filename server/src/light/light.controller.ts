@@ -1,14 +1,33 @@
-import { Body, Controller, HttpCode, Post } from '@nestjs/common';
+import { Body, Controller, HttpCode, Logger, Post } from '@nestjs/common';
 import { LightService } from './light.service.js';
-import { type SetLightBody, setLightBodySchema } from './light.schemas.js';
+import {
+  type SetLightBody,
+  setLightBodySchema,
+  lightStateMessageSchema,
+} from './light.schemas.js';
+import { EventPattern, Payload } from '@nestjs/microservices';
 
 @Controller('light')
 export class LightController {
+  private readonly logger = new Logger(LightController.name);
+
   constructor(private readonly lightService: LightService) {}
 
   @Post('/set')
   @HttpCode(202)
   setLightState(@Body({ schema: setLightBodySchema }) body: SetLightBody) {
-    this.lightService.setState(body.state);
+    this.lightService.sendCommand(body.state);
+  }
+
+  @EventPattern<string>('terra/light/state')
+  handleLightState(@Payload() data: unknown) {
+    const validated = lightStateMessageSchema.safeParse(data);
+
+    if (!validated.success) {
+      this.logger.warn(`Ignored invalid light state: ${JSON.stringify(data)}`);
+      return;
+    }
+
+    this.lightService.updateState(validated.data.state);
   }
 }
