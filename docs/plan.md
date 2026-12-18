@@ -48,7 +48,7 @@ Turn the lamp on and off from a phone.
 - [x] Server: receive the light state and board status, send light commands over MQTT
 - [ ] Test TLS on the board (memory)
 - [ ] Server: create users by command, login and logout
-- [ ] Server WebSocket: send the light state and board status, accept light commands
+- [x] Server WebSocket: send the light state and board status, accept light commands
 - [ ] Mobile-friendly web page with an on/off button
 - [ ] Show whether the board is online
 - [ ] TLS and passwords for the broker
