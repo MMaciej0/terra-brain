@@ -18,7 +18,6 @@ describe('BoardGateway', () => {
   beforeEach(async () => {
     clientEmit = vi.fn();
     serverEmit = vi.fn();
-    // A real Socket has many fields; the gateway only calls emit.
     socket = { emit: clientEmit } as unknown as Socket;
     server = { emit: serverEmit } as unknown as Server;
     status$ = new Subject();

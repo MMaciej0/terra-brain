@@ -11,7 +11,6 @@ export class BoardService implements OnModuleInit {
    * Other features' states (light, later pump) can be trusted only while this is 'online'.
    */
   private readonly status = new BehaviorSubject<ReportedBoardStatus>('unknown');
-  /** Emits the current status to each new subscriber, then every change (repeats are skipped). Read-only for others. */
   readonly status$ = this.status.asObservable().pipe(distinctUntilChanged());
 
   constructor(@Inject('MQTT_CLIENT') private readonly client: ClientMqtt) {}
@@ -20,7 +19,6 @@ export class BoardService implements OnModuleInit {
     this.client.status.subscribe((status) => this.onBrokerStatusChange(status));
   }
 
-  /** Remembers whether the board is online. */
   updateStatus(status: BoardStatus): void {
     this.status.next(status);
   }

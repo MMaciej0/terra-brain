@@ -55,7 +55,7 @@ async def publish_light_state(client):
 
 async def on_connect(client):
     while True:
-        await client.up.wait()  # Wait on an Event
+        await client.up.wait()
         client.up.clear()
         await client.subscribe(LIGHT_SET_TOPIC, 1)
         await publish_light_state(client)

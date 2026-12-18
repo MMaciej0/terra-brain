@@ -1,6 +1,5 @@
 import { z } from 'zod';
 
-/** The light's on/off value, used in every light message. */
 export const lightStateSchema = z.enum(['on', 'off']);
 export type LightState = z.infer<typeof lightStateSchema>;
 

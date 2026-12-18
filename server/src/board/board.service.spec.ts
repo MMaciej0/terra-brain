@@ -57,7 +57,6 @@ describe('BoardService', () => {
     });
   });
 
-  // Differs from LightService: the status also changes without a message from the board.
   describe('status$', () => {
     let received: string[];
 

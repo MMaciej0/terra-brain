@@ -1,6 +1,5 @@
 import { z } from 'zod';
 
-/** Whether the board is connected to the broker. */
 export const boardStatusSchema = z.enum(['online', 'offline']);
 export type BoardStatus = z.infer<typeof boardStatusSchema>;
 

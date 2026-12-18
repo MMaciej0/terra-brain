@@ -11,7 +11,6 @@ export class LightService {
    */
   private readonly state = new BehaviorSubject<ReportedLightState>('unknown');
 
-  /** Emits the current state to each new subscriber, then every change (repeats are skipped). Read-only for others. */
   readonly state$ = this.state.asObservable().pipe(distinctUntilChanged());
 
   constructor(@Inject('MQTT_CLIENT') private readonly client: ClientProxy) {}
@@ -25,7 +24,6 @@ export class LightService {
     this.client.emit('terra/light/set', payload);
   }
 
-  /** Remembers the state the board reported. */
   updateState(state: LightState): void {
     this.state.next(state);
   }
