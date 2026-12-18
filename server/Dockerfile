@@ -18,6 +18,7 @@ WORKDIR /app
 # doesn't reinstall everything.
 COPY --chown=node:node package.json ./
 COPY --chown=node:node pnpm-lock.yaml ./
+COPY --chown=node:node pnpm-workspace.yaml ./
 RUN pnpm install --frozen-lockfile
 
 COPY --chown=node:node . .
