@@ -1,6 +1,7 @@
 import { Inject, Injectable, OnModuleInit } from '@nestjs/common';
 import type { ClientMqtt, MqttStatus } from '@nestjs/microservices';
-import type { BoardStatus } from './board.schemas.js';
+import type { BoardStatus, ReportedBoardStatus } from './board.schemas.js';
+import { BehaviorSubject } from 'rxjs';
 
 @Injectable()
 export class BoardService implements OnModuleInit {
@@ -9,7 +10,9 @@ export class BoardService implements OnModuleInit {
    * and again while the broker is unreachable (then not even the last will can arrive).
    * Other features' states (light, later pump) can be trusted only while this is 'online'.
    */
-  private status: BoardStatus | 'unknown' = 'unknown';
+  private readonly status = new BehaviorSubject<ReportedBoardStatus>('unknown');
+  /** Emits the current status to each new subscriber, then every change. Read-only for others. */
+  readonly status$ = this.status.asObservable();
 
   constructor(@Inject('MQTT_CLIENT') private readonly client: ClientMqtt) {}
 
@@ -19,11 +22,11 @@ export class BoardService implements OnModuleInit {
 
   /** Remembers whether the board is online. */
   updateStatus(status: BoardStatus): void {
-    this.status = status;
+    this.status.next(status);
   }
 
-  getStatus(): typeof this.status {
-    return this.status;
+  getStatus(): ReportedBoardStatus {
+    return this.status.getValue();
   }
 
   /**
@@ -32,7 +35,7 @@ export class BoardService implements OnModuleInit {
    */
   onBrokerStatusChange(status: MqttStatus): void {
     if (status !== 'connected') {
-      this.status = 'unknown';
+      this.status.next('unknown');
     }
   }
 }

@@ -56,4 +56,21 @@ describe('BoardService', () => {
       expect(service.getStatus()).toBe('online');
     });
   });
+
+  // Differs from LightService: the status also changes without a message from the board.
+  describe('status$', () => {
+    let received: string[];
+
+    beforeEach(() => {
+      received = [];
+      service.status$.subscribe((s) => received.push(s));
+    });
+
+    it('emits each reported status, then unknown when the broker is lost', () => {
+      service.updateStatus('online');
+      brokerStatus.next('reconnecting');
+
+      expect(received).toEqual(['unknown', 'online', 'unknown']);
+    });
+  });
 });
