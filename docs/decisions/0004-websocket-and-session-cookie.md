@@ -4,7 +4,7 @@ The web page talks to the server over a **WebSocket**: commands go one way, and 
 
 Login creates a **session**, stored as a row in Postgres. The browser gets only a random session ID, in an **HttpOnly cookie**. There is no registration. The two users are created by hand with a command on the server, and log in with an email and a password. A display name is optional. Emails are not verified while the app is private: sign-up, email verification and password reset come only if it opens to more people.
 
-Sessions last 30 days and are extended while they are used, so a phone stays logged in.
+A session ends after 7 days without use, and after 30 days at the latest, even if it is used every day. A stolen cookie then stops working within a month.
 
 Login and sessions use Nest's first-party **`@nestjs/authentication`** package, with its sessions kept in Postgres through Drizzle. The package protects HTTP routes only: checking the session when a WebSocket opens, and closing sockets, is our own code.
 
@@ -40,3 +40,4 @@ The reasons:
 - "Done" must mean that the board reported the new state, not only that the server sent the command.
 - The page has to reconnect by itself, and show clearly when it is disconnected.
 - Nginx needs extra settings to pass WebSocket connections through.
+- The package counts only HTTP requests as activity, and the page uses HTTP only to log in and out. The server must count socket use as activity itself, or a session used every day would still end after 7 days.
