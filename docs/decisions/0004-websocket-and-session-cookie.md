@@ -2,7 +2,11 @@
 
 The web page talks to the server over a **WebSocket**: commands go one way, and the light's state and the board's status come back the other way. **HTTP is used only for login and logout.**
 
-Login creates a **session**, stored as a row in Postgres. The browser gets only a random session ID, in an **HttpOnly cookie**. There is no registration. The two users are created by hand with a command on the server.
+Login creates a **session**, stored as a row in Postgres. The browser gets only a random session ID, in an **HttpOnly cookie**. There is no registration. The two users are created by hand with a command on the server, and log in with an email and a password. A display name is optional. Emails are not verified while the app is private: sign-up, email verification and password reset come only if it opens to more people.
+
+Sessions last 30 days and are extended while they are used, so a phone stays logged in.
+
+Login and sessions use Nest's first-party **`@nestjs/authentication`** package, with its sessions kept in Postgres through Drizzle. The package protects HTTP routes only: checking the session when a WebSocket opens, and closing sockets, is our own code.
 
 The reasons:
 
@@ -19,13 +23,15 @@ The reasons:
 
 **JWT** needs no session table, but a token cannot easily be cancelled before it expires. Solving that with refresh tokens is too much for two users.
 
+**Writing login ourselves** (argon2, our own sessions table and cookie handling) teaches every piece, but leaves more security details to get right, such as equal timing for unknown emails. Nest's package already handles them.
+
 ## Security rules
 
-- The cookie is `HttpOnly`, `Secure` and `SameSite=Strict`.
+- The cookie is `HttpOnly`, `Secure` and `SameSite=Lax`. The package also refuses a login posted from another site, which covers what `Strict` would add.
 - The server checks the `Origin` header when a WebSocket opens and accepts only its own address. Browsers do not block other sites from trying.
 - The session is checked when the WebSocket opens, so logging out or deleting a session must also close its open sockets. Sessions expire, and an expired session closes its sockets too.
 - Login attempts are rate limited.
-- Passwords are hashed with argon2. The database stores only a hash of the session ID.
+- Passwords are hashed with scrypt, the package's built-in hasher. Like argon2, it is slow and memory-hard on purpose. A wrong password and an unknown email take the same time, so nobody can find out which emails have an account. The database stores only a hash of the session ID.
 - The command that creates a user asks for the password, so it does not end up in the shell history.
 
 ## Consequences
