@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { ClientProxy, MqttRecordBuilder } from '@nestjs/microservices';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, distinctUntilChanged } from 'rxjs';
 import type { LightState, ReportedLightState } from './light.schemas.js';
 
 @Injectable()
@@ -11,8 +11,8 @@ export class LightService {
    */
   private readonly state = new BehaviorSubject<ReportedLightState>('unknown');
 
-  /** Emits the current state to each new subscriber, then every change. Read-only for others. */
-  readonly state$ = this.state.asObservable();
+  /** Emits the current state to each new subscriber, then every change (repeats are skipped). Read-only for others. */
+  readonly state$ = this.state.asObservable().pipe(distinctUntilChanged());
 
   constructor(@Inject('MQTT_CLIENT') private readonly client: ClientProxy) {}
 

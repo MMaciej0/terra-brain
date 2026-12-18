@@ -56,5 +56,13 @@ describe('LightService', () => {
       expect(service.getState()).toBe('unknown');
       expect(received).toEqual(['unknown']);
     });
+
+    it('skips a state change when the board repeats', () => {
+      service.updateState('off');
+      service.updateState('off');
+      service.updateState('on');
+
+      expect(received).toEqual(['unknown', 'off', 'on']);
+    });
   });
 });

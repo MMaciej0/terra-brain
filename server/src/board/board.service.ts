@@ -1,7 +1,7 @@
 import { Inject, Injectable, OnModuleInit } from '@nestjs/common';
 import type { ClientMqtt, MqttStatus } from '@nestjs/microservices';
 import type { BoardStatus, ReportedBoardStatus } from './board.schemas.js';
-import { BehaviorSubject } from 'rxjs';
+import { BehaviorSubject, distinctUntilChanged } from 'rxjs';
 
 @Injectable()
 export class BoardService implements OnModuleInit {
@@ -11,8 +11,8 @@ export class BoardService implements OnModuleInit {
    * Other features' states (light, later pump) can be trusted only while this is 'online'.
    */
   private readonly status = new BehaviorSubject<ReportedBoardStatus>('unknown');
-  /** Emits the current status to each new subscriber, then every change. Read-only for others. */
-  readonly status$ = this.status.asObservable();
+  /** Emits the current status to each new subscriber, then every change (repeats are skipped). Read-only for others. */
+  readonly status$ = this.status.asObservable().pipe(distinctUntilChanged());
 
   constructor(@Inject('MQTT_CLIENT') private readonly client: ClientMqtt) {}
 

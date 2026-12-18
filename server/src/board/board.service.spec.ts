@@ -66,8 +66,18 @@ describe('BoardService', () => {
       service.status$.subscribe((s) => received.push(s));
     });
 
-    it('emits each reported status, then unknown when the broker is lost', () => {
+    it('skips a status the board repeats', () => {
+      service.updateStatus('offline');
+      service.updateStatus('offline');
       service.updateStatus('online');
+
+      expect(received).toEqual(['unknown', 'offline', 'online']);
+    });
+
+    it('emits unknown once while the broker keeps reconnecting', () => {
+      service.updateStatus('online');
+      brokerStatus.next('reconnecting');
+      brokerStatus.next('reconnecting');
       brokerStatus.next('reconnecting');
 
       expect(received).toEqual(['unknown', 'online', 'unknown']);
