@@ -23,8 +23,25 @@ services:
     command: sh -c "pnpm install --frozen-lockfile && pnpm start:dev"
     environment:
       - MQTT_URL=mqtt://mosquitto:1883
+      - DATABASE_URL=postgres://terra_brain:terra_brain@postgres:5432/terra_brain
       # Keep pnpm's store inside the container. node_modules is its own volume (another
       # filesystem), so pnpm would otherwise create a new store there and refuse to install.
       - pnpm_config_store_dir=/home/node/.local/share/pnpm/store
     depends_on:
       - mosquitto
+      - postgres
+
+  postgres:
+    image: postgres:18
+    container_name: terra-database
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_USER: terra_brain
+      POSTGRES_PASSWORD: terra_brain
+      POSTGRES_DB: terra_brain
+    volumes:
+      - postgres_data:/var/lib/postgresql
+
+volumes:
+  postgres_data:
