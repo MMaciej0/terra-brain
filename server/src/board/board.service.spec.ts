@@ -1,6 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { Subject } from 'rxjs';
 import { BoardService } from './board.service.js';
+import { MQTT_CLIENT } from '../mqtt/mqtt.constants.js';
 
 describe('BoardService', () => {
   let service: BoardService;
@@ -14,7 +15,7 @@ describe('BoardService', () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         BoardService,
-        { provide: 'MQTT_CLIENT', useValue: { status: brokerStatus } },
+        { provide: MQTT_CLIENT, useValue: { status: brokerStatus } },
       ],
     }).compile();
 

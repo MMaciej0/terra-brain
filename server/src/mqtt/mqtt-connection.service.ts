@@ -1,5 +1,6 @@
 import { Inject, Injectable, Logger, OnModuleInit } from '@nestjs/common';
 import type { ClientMqtt } from '@nestjs/microservices';
+import { MQTT_CLIENT } from './mqtt.constants.js';
 
 /**
  * Opens the MQTT client connection at startup. Nest's client connects only on the first
@@ -10,7 +11,7 @@ import type { ClientMqtt } from '@nestjs/microservices';
 export class MqttConnectionService implements OnModuleInit {
   private readonly logger = new Logger(MqttConnectionService.name);
 
-  constructor(@Inject('MQTT_CLIENT') private readonly client: ClientMqtt) {}
+  constructor(@Inject(MQTT_CLIENT) private readonly client: ClientMqtt) {}
 
   onModuleInit(): void {
     // Not awaited, so a broker that is down never blocks startup; the client keeps retrying.

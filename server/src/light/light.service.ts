@@ -2,6 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { ClientProxy, MqttRecordBuilder } from '@nestjs/microservices';
 import { BehaviorSubject, distinctUntilChanged } from 'rxjs';
 import type { LightState, ReportedLightState } from './light.schemas.js';
+import { MQTT_CLIENT } from '../mqtt/mqtt.constants.js';
 
 @Injectable()
 export class LightService {
@@ -13,7 +14,7 @@ export class LightService {
 
   readonly state$ = this.state.asObservable().pipe(distinctUntilChanged());
 
-  constructor(@Inject('MQTT_CLIENT') private readonly client: ClientProxy) {}
+  constructor(@Inject(MQTT_CLIENT) private readonly client: ClientProxy) {}
 
   /** Asks the board to switch the light. The real state arrives later on terra/light/state. */
   sendCommand(state: LightState): void {

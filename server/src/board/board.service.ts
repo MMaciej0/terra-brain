@@ -2,6 +2,7 @@ import { Inject, Injectable, OnModuleInit } from '@nestjs/common';
 import type { ClientMqtt, MqttStatus } from '@nestjs/microservices';
 import type { BoardStatus, ReportedBoardStatus } from './board.schemas.js';
 import { BehaviorSubject, distinctUntilChanged } from 'rxjs';
+import { MQTT_CLIENT } from '../mqtt/mqtt.constants.js';
 
 @Injectable()
 export class BoardService implements OnModuleInit {
@@ -13,7 +14,7 @@ export class BoardService implements OnModuleInit {
   private readonly status = new BehaviorSubject<ReportedBoardStatus>('unknown');
   readonly status$ = this.status.asObservable().pipe(distinctUntilChanged());
 
-  constructor(@Inject('MQTT_CLIENT') private readonly client: ClientMqtt) {}
+  constructor(@Inject(MQTT_CLIENT) private readonly client: ClientMqtt) {}
 
   onModuleInit(): void {
     this.client.status.subscribe((status) => this.onBrokerStatusChange(status));

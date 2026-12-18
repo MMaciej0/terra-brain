@@ -4,10 +4,11 @@ import { ClientsModule, Transport } from '@nestjs/microservices';
 import { type Env } from '../config/env.schema.js';
 import { DataOnlySerializer } from './data-only.serializer.js';
 import { MqttConnectionService } from './mqtt-connection.service.js';
+import { MQTT_CLIENT } from './mqtt.constants.js';
 
 const mqttClientModule = ClientsModule.registerAsync([
   {
-    name: 'MQTT_CLIENT',
+    name: MQTT_CLIENT,
     inject: [ConfigService],
     useFactory: (config: ConfigService<Env, true>) => ({
       transport: Transport.MQTT,

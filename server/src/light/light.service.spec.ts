@@ -2,6 +2,7 @@ import { Test, TestingModule } from '@nestjs/testing';
 import { LightService } from './light.service.js';
 import { MqttRecord } from '@nestjs/microservices';
 import type { Mock } from 'vitest';
+import { MQTT_CLIENT } from '../mqtt/mqtt.constants.js';
 
 describe('LightService', () => {
   let service: LightService;
@@ -11,7 +12,7 @@ describe('LightService', () => {
     emit = vi.fn();
 
     const module: TestingModule = await Test.createTestingModule({
-      providers: [LightService, { provide: 'MQTT_CLIENT', useValue: { emit } }],
+      providers: [LightService, { provide: MQTT_CLIENT, useValue: { emit } }],
     }).compile();
 
     service = module.get<LightService>(LightService);

@@ -1,6 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import type { Mock } from 'vitest';
 import { MqttConnectionService } from './mqtt-connection.service.js';
+import { MQTT_CLIENT } from './mqtt.constants.js';
 
 describe('MqttConnectionService', () => {
   let service: MqttConnectionService;
@@ -12,7 +13,7 @@ describe('MqttConnectionService', () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         MqttConnectionService,
-        { provide: 'MQTT_CLIENT', useValue: { connect } },
+        { provide: MQTT_CLIENT, useValue: { connect } },
       ],
     }).compile();
 
