@@ -31,6 +31,10 @@ In this project, `src/main.ts` creates the app and listens on `PORT` (3000 by de
 
 When a task says how to test, follow it. When it says nothing, cover the behaviour you change with focused tests rather than adding broad e2e suites.
 
+## Database
+
+Drizzle tables live next to their feature as `*.table.ts` (Zod schemas are `*.schemas.ts`). Column keys are written in snake_case, exactly as in Postgres (`password_hash`, `created_at`), so database rows keep snake_case in TypeScript too. This is the project's convention, not a mistake: don't convert it or add Drizzle's `casing` option. Map names only where a library expects camelCase, such as the session store.
+
 ## Running it
 
 The dev server runs in Docker (`docker-compose-dev.yml` in the repo root), and packages are installed inside the container. Run commands there, for example `docker compose -f docker-compose-dev.yml exec server pnpm test`. See `README.md`.
