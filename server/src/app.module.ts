@@ -5,6 +5,8 @@ import { drizzle } from 'drizzle-orm/node-postgres';
 import { LightModule } from './light/light.module.js';
 import { MqttModule } from './mqtt/mqtt.module.js';
 import { BoardModule } from './board/board.module.js';
+import { AuthModule } from './auth/auth.module.js';
+import { UsersModule } from './users/users.module.js';
 import { type Env, envSchema } from './config/env.schema.js';
 
 const configModule = ConfigModule.forRoot({
@@ -21,6 +23,14 @@ const drizzleModule = DrizzleModule.forRootAsync({
 });
 
 @Module({
-  imports: [configModule, drizzleModule, LightModule, MqttModule, BoardModule],
+  imports: [
+    configModule,
+    drizzleModule,
+    AuthModule,
+    UsersModule,
+    LightModule,
+    MqttModule,
+    BoardModule,
+  ],
 })
 export class AppModule {}

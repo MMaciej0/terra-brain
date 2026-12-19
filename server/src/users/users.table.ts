@@ -19,3 +19,4 @@ export const users = pgTable(
 
 export type User = typeof users.$inferSelect;
 export type NewUser = typeof users.$inferInsert;
+export type PublicUser = Omit<User, 'password_hash'>;
