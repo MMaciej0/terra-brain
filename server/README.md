@@ -23,7 +23,9 @@ Don't run `pnpm start:dev` on the laptop at the same time: port 3000 is taken, a
 Packages are installed in the container, so run pnpm there:
 
 ```bash
-docker compose -f docker-compose-dev.yml exec server pnpm test
+docker compose -f docker-compose-dev.yml exec server pnpm test              # unit + integration
+docker compose -f docker-compose-dev.yml exec server pnpm test:unit         # no database needed
+docker compose -f docker-compose-dev.yml exec server pnpm test:integration  # on the postgres-test container
 docker compose -f docker-compose-dev.yml exec server pnpm add <package>
 docker compose -f docker-compose-dev.yml exec server pnpm exec nest g module <name>
 ```

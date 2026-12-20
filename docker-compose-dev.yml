@@ -24,12 +24,14 @@ services:
     environment:
       - MQTT_URL=mqtt://mosquitto:1883
       - DATABASE_URL=postgres://terra_brain:terra_brain@postgres:5432/terra_brain
+      - TEST_DATABASE_URL=postgres://terra_brain:terra_brain@postgres-test:5432/terra_brain_test
       # Keep pnpm's store inside the container. node_modules is its own volume (another
       # filesystem), so pnpm would otherwise create a new store there and refuse to install.
       - pnpm_config_store_dir=/home/node/.local/share/pnpm/store
     depends_on:
       - mosquitto
       - postgres
+      - postgres-test
 
   postgres:
     image: postgres:18
@@ -42,6 +44,18 @@ services:
       POSTGRES_DB: terra_brain
     volumes:
       - postgres_data:/var/lib/postgresql
+
+  # Only for integration tests, which empty its tables before every test.
+  postgres-test:
+    image: postgres:18
+    container_name: terra-database-test
+    environment:
+      POSTGRES_USER: terra_brain
+      POSTGRES_PASSWORD: terra_brain
+      POSTGRES_DB: terra_brain_test
+    # In RAM: fast, and empty again after every restart.
+    tmpfs:
+      - /var/lib/postgresql
 
 volumes:
   postgres_data:
