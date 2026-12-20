@@ -13,7 +13,7 @@ export class AuthService {
   ) {}
 
   async signIn(body: SignInBody) {
-    const user = await this.usersService.findByEmail(body.email);
+    const user = await this.usersService.findBy('email', body.email);
     const passwordMatches = await this.passwordHasher.verify(
       body.password,
       user?.password_hash,
@@ -24,5 +24,9 @@ export class AuthService {
     }
 
     await this.signInService.signIn(String(user.id));
+  }
+
+  async signOut() {
+    await this.signInService.signOut();
   }
 }

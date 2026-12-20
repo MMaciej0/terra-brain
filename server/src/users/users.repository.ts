@@ -26,11 +26,14 @@ export class UsersRepository {
     return newUser ?? null;
   }
 
-  async findByEmail(email: string): Promise<User | null> {
+  async findBy<K extends 'id' | 'email'>(
+    key: K,
+    value: User[K],
+  ): Promise<User | null> {
     const [user] = await this.db
       .select()
       .from(users)
-      .where(eq(users.email, email));
+      .where(eq(users[key], value));
 
     return user ?? null;
   }

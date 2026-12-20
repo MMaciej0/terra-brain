@@ -1,7 +1,8 @@
-import { Body, Controller, HttpCode, Post } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Post } from '@nestjs/common';
+import { CurrentUser, Public } from '@nestjs/authentication';
+import type { PublicUser } from '../users/users.table.js';
 import { type SignInBody, signInBodySchema } from './auth.schemas.js';
 import { AuthService } from './auth.service.js';
-import { Public } from '@nestjs/authentication';
 
 @Controller('auth')
 export class AuthController {
@@ -12,5 +13,16 @@ export class AuthController {
   @HttpCode(200)
   async signIn(@Body({ schema: signInBodySchema }) body: SignInBody) {
     await this.authService.signIn(body);
+  }
+
+  @Get('me')
+  getMe(@CurrentUser() user: PublicUser) {
+    return user;
+  }
+
+  @Post('sign-out')
+  @HttpCode(204)
+  async signOut() {
+    await this.authService.signOut();
   }
 }

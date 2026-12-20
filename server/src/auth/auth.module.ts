@@ -4,6 +4,7 @@ import { AuthController } from './auth.controller.js';
 import { AuthService } from './auth.service.js';
 import { DrizzleSessionStore } from './drizzle-session.store.js';
 import { UsersModule } from '../users/users.module.js';
+import { SessionAuth } from './session-auth.provider.js';
 
 const authenticationModule = AuthenticationModule.forRoot({
   session: {
@@ -15,6 +16,6 @@ const authenticationModule = AuthenticationModule.forRoot({
 @Module({
   imports: [authenticationModule, UsersModule],
   controllers: [AuthController],
-  providers: [AuthService, DrizzleSessionStore],
+  providers: [AuthService, DrizzleSessionStore, SessionAuth],
 })
 export class AuthModule {}

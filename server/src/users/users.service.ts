@@ -26,7 +26,10 @@ export class UsersService {
     return newUser;
   }
 
-  async findByEmail(email: string): Promise<User | null> {
-    return this.usersRepository.findByEmail(email);
+  async findBy<K extends 'id' | 'email'>(
+    key: K,
+    value: User[K],
+  ): Promise<User | null> {
+    return this.usersRepository.findBy(key, value);
   }
 }
