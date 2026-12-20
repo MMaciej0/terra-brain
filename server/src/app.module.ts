@@ -1,3 +1,4 @@
+import { APP_FILTER } from '@nestjs/core';
 import { Module } from '@nestjs/common';
 import { configModule } from './config/config.module.js';
 import { databaseModule } from './database/database.module.js';
@@ -6,6 +7,7 @@ import { UsersModule } from './users/users.module.js';
 import { LightModule } from './light/light.module.js';
 import { MqttModule } from './mqtt/mqtt.module.js';
 import { BoardModule } from './board/board.module.js';
+import { DomainErrorFilter } from './common/domain-error.filter.js';
 
 @Module({
   imports: [
@@ -17,5 +19,6 @@ import { BoardModule } from './board/board.module.js';
     MqttModule,
     BoardModule,
   ],
+  providers: [{ provide: APP_FILTER, useClass: DomainErrorFilter }],
 })
 export class AppModule {}
