@@ -1,5 +1,6 @@
 import { sql } from 'drizzle-orm';
-import { check, integer, pgTable, text, timestamp } from 'drizzle-orm/pg-core';
+import { check, integer, pgTable, text } from 'drizzle-orm/pg-core';
+import { timestamptz } from '../database/table-helpers.js';
 
 export const users = pgTable(
   'users',
@@ -8,8 +9,8 @@ export const users = pgTable(
     email: text().notNull().unique(),
     name: text(),
     password_hash: text().notNull(),
-    created_at: timestamp({ withTimezone: true }).notNull().defaultNow(),
-    updated_at: timestamp({ withTimezone: true })
+    created_at: timestamptz().notNull().defaultNow(),
+    updated_at: timestamptz()
       .notNull()
       .defaultNow()
       .$onUpdate(() => new Date()),

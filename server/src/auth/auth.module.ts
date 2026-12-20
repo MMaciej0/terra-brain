@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { AuthenticationModule } from '@nestjs/authentication';
+import { DrizzleSessionStore } from './drizzle-session.store.js';
 
 const authenticationModule = AuthenticationModule.forRoot({
   session: {
@@ -10,5 +11,6 @@ const authenticationModule = AuthenticationModule.forRoot({
 
 @Module({
   imports: [authenticationModule],
+  providers: [DrizzleSessionStore],
 })
 export class AuthModule {}
