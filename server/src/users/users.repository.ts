@@ -1,8 +1,13 @@
 import { Injectable } from '@nestjs/common';
-import { users, type NewUser, type PublicUser } from './users.table.js';
 import { InjectDrizzle } from '@nestjs/drizzle';
+import { eq, getTableColumns } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
-import { getTableColumns } from 'drizzle-orm';
+import {
+  users,
+  type NewUser,
+  type PublicUser,
+  type User,
+} from './users.table.js';
 
 const { password_hash: _password_hash, ...publicColumns } =
   getTableColumns(users);
@@ -19,5 +24,14 @@ export class UsersRepository {
       .returning(publicColumns);
 
     return newUser ?? null;
+  }
+
+  async findByEmail(email: string): Promise<User | null> {
+    const [user] = await this.db
+      .select()
+      .from(users)
+      .where(eq(users.email, email));
+
+    return user ?? null;
   }
 }

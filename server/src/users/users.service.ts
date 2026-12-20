@@ -3,7 +3,7 @@ import { PasswordHasher } from '@nestjs/authentication';
 import { UsersRepository } from './users.repository.js';
 import { EmailTakenError } from './users.errors.js';
 import type { CreateUser } from './users.schemas.js';
-import type { PublicUser } from './users.table.js';
+import type { PublicUser, User } from './users.table.js';
 
 @Injectable()
 export class UsersService {
@@ -24,5 +24,9 @@ export class UsersService {
     }
 
     return newUser;
+  }
+
+  async findByEmail(email: string): Promise<User | null> {
+    return this.usersRepository.findByEmail(email);
   }
 }

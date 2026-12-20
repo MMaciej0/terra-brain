@@ -1,6 +1,5 @@
 import { z } from 'zod';
-
-export const emailSchema = z.string().trim().toLowerCase().pipe(z.email());
+import { emailSchema } from '../common/schemas.js';
 
 export const createUserSchema = z.object({
   email: emailSchema,
