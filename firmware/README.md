@@ -12,6 +12,7 @@ Pinout, wiring and power: [`../docs/hardware.md`](../docs/hardware.md).
 | `src/mqtt.py` | Receives light commands over MQTT. The `mqtt_as` library it uses also manages Wi-Fi |
 | `src/status_led.py` | Shows the Wi-Fi status on the onboard LED |
 | `src/light.py` | Switches the light relay: `on()`, `off()`, `is_on()` |
+| `src/exception_handler.py` | Last resort: when the program crashes, prints the error and restarts the board after 60 s |
 | `src/credentials.example.py` | Template for `credentials.py` (passwords and broker address, gitignored) |
 | `tools/` | Helper scripts that run on the PC |
 | `requirements.txt` | PC tools: `esptool` (flashing), `mpremote` (USB access), `mpy-cross` (compiles `mqtt_as`), editor stubs |
