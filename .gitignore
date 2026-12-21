@@ -6,6 +6,7 @@ firmware/.venv/
 firmware/src/credentials.py
 firmware/src/webrepl_cfg.py
 firmware/lib/
+firmware/build/
 
 # node (server, web)
 node_modules/

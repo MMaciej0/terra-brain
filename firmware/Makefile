@@ -14,14 +14,34 @@ GET_PASSWORD := python3 -I tools/webrepl_password.py
 # Board files: everything in src/ except templates like credentials.example.py
 SRC := $(filter-out %.example.py,$(wildcard src/*.py))
 
-.PHONY: help deploy upload repl repl-usb deploy-usb monitor ping flash
+# Pinned so every board runs the version we tested (mqtt_as 0.8.5).
+# To upgrade: change the commit, delete lib/mqtt_as/, run `make build`.
+MQTT_AS_COMMIT := 4dbce9ba8df169b1c1356deba14aec0bf7cde664
+MQTT_AS_SRC    := lib/mqtt_as/__init__.py
+
+.PHONY: help build deploy-src upload repl repl-usb deploy-usb monitor ping flash
 
 help: ## List all commands
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  make %-12s %s\n", $$1, $$2}'
 
+# --- Build ---
+
+# mqtt_as is compiled to .mpy: as .py the board compiles it at boot, which takes
+# ~49 KB of the memory TLS needs, and the TLS connection then fails with ENOMEM.
+build: $(MQTT_AS_SRC) ## Put the board's files in build/ (contains credentials, never share it)
+	rm -rf build
+	mkdir -p build/lib/mqtt_as
+	cp $(SRC) build/
+	$(BIN)/mpy-cross $(MQTT_AS_SRC) -o build/lib/mqtt_as/__init__.mpy
+	@echo "Done. Board files are in build/"
+
+$(MQTT_AS_SRC):
+	mkdir -p $(dir $@)
+	curl -fsSL -o $@ https://raw.githubusercontent.com/peterhinch/micropython-mqtt/$(MQTT_AS_COMMIT)/mqtt_as/__init__.py
+
 # --- Over Wi-Fi (WebREPL) ---
 
-deploy: ## Upload all files from src/ over Wi-Fi
+deploy-src: ## Upload your code from src/ over Wi-Fi (quick changes; not the mqtt_as library)
 	@password=$$($(GET_PASSWORD)) || exit 1; \
 	for f in $(SRC); do \
 		echo "--> $$f"; \
@@ -46,10 +66,10 @@ ping: ## Check the board is online
 repl-usb: ## Open a REPL over USB (exit with Ctrl+])
 	$(BIN)/mpremote connect $(PORT)
 
-deploy-usb: ## Upload all files from src/ over USB, then restart (recovery when Wi-Fi is down)
-	@for f in $(SRC); do \
-		$(BIN)/mpremote connect $(PORT) cp $$f :$$(basename $$f) || exit 1; \
-	done
+# A leftover mqtt_as .py (from an old `mip install`) would load instead of the .mpy.
+deploy-usb: build ## Upload everything in build/ over USB, then restart (new board, recovery)
+	-$(BIN)/mpremote connect $(PORT) rm :lib/mqtt_as/__init__.py
+	$(BIN)/mpremote connect $(PORT) cp -r build/* :
 	$(BIN)/mpremote connect $(PORT) reset
 
 monitor: ## Watch the board's serial output, e.g. boot log (exit with Ctrl+])
