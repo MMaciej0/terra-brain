@@ -24,7 +24,10 @@ describe('BoardGateway', () => {
     clientJoin = vi.fn();
     serverEmit = vi.fn();
     serverTo = vi.fn().mockReturnValue({ emit: serverEmit });
-    socket = { emit: clientEmit, join: clientJoin } as unknown as Socket;
+    socket = {
+      emit: clientEmit,
+      join: clientJoin,
+    } as unknown as Socket;
     server = { to: serverTo } as unknown as Server;
     status$ = new Subject();
     boardService = { getStatus: vi.fn(), status$ };
@@ -54,11 +57,17 @@ describe('BoardGateway', () => {
 
     it('lets a signed-in page join and sends it the current board status', async () => {
       boardService.getStatus.mockReturnValue('online');
-      wsAuthenticator.authenticateConnection.mockResolvedValue({ user: {} });
+      wsAuthenticator.authenticateConnection.mockResolvedValue({
+        user: {},
+        session: { id: 'session-1' },
+      });
 
       await gateway.handleConnection(socket);
 
-      expect(clientJoin).toHaveBeenCalledWith('signed-in');
+      expect(clientJoin).toHaveBeenCalledWith([
+        'signed-in',
+        'session:session-1',
+      ]);
       expect(clientEmit).toHaveBeenCalledWith('board', { state: 'online' });
       expect(clientEmit).toHaveBeenCalledTimes(1);
     });

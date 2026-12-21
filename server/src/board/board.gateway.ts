@@ -6,7 +6,7 @@ import {
 import { BoardService } from './board.service.js';
 import type { Server, Socket } from 'socket.io';
 import type { ReportedBoardStatusMessage } from './board.schemas.js';
-import { WsAuthenticator } from '@nestjs/authentication';
+import { type SessionRecord, WsAuthenticator } from '@nestjs/authentication';
 
 /**
  * Same pattern as LightGateway: a snapshot on connect, then every change.
@@ -26,7 +26,8 @@ export class BoardGateway implements OnGatewayConnection, OnGatewayInit {
       return;
     }
 
-    await client.join('signed-in');
+    const sessionId = (auth.session as SessionRecord).id;
+    await client.join(['signed-in', `session:${sessionId}`]);
 
     const payload: ReportedBoardStatusMessage = {
       state: this.boardService.getStatus(),

@@ -26,7 +26,10 @@ describe('LightGateway', () => {
     clientJoin = vi.fn();
     serverEmit = vi.fn();
     serverTo = vi.fn().mockReturnValue({ emit: serverEmit });
-    socket = { emit: clientEmit, join: clientJoin } as unknown as Socket;
+    socket = {
+      emit: clientEmit,
+      join: clientJoin,
+    } as unknown as Socket;
     server = { to: serverTo } as unknown as Server;
     state$ = new Subject();
     lightService = { getState: vi.fn(), state$, sendCommand: vi.fn() };
@@ -56,11 +59,17 @@ describe('LightGateway', () => {
 
     it('lets a signed-in page join and sends it the current light state', async () => {
       lightService.getState.mockReturnValue('on');
-      wsAuthenticator.authenticateConnection.mockResolvedValue({ user: {} });
+      wsAuthenticator.authenticateConnection.mockResolvedValue({
+        user: {},
+        session: { id: 'session-1' },
+      });
 
       await gateway.handleConnection(socket);
 
-      expect(clientJoin).toHaveBeenCalledWith('signed-in');
+      expect(clientJoin).toHaveBeenCalledWith([
+        'signed-in',
+        'session:session-1',
+      ]);
       expect(clientEmit).toHaveBeenCalledWith('light', { state: 'on' });
       expect(clientEmit).toHaveBeenCalledTimes(1);
     });

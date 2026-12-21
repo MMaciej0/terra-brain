@@ -13,7 +13,7 @@ import {
 } from './light.schemas.js';
 import type { CommandAck } from '../common/command-ack.js';
 import { z } from 'zod';
-import { WsAuthenticator } from '@nestjs/authentication';
+import { type SessionRecord, WsAuthenticator } from '@nestjs/authentication';
 
 @WebSocketGateway()
 export class LightGateway implements OnGatewayConnection, OnGatewayInit {
@@ -29,7 +29,8 @@ export class LightGateway implements OnGatewayConnection, OnGatewayInit {
       return;
     }
 
-    await client.join('signed-in');
+    const sessionId = (auth.session as SessionRecord).id;
+    await client.join(['signed-in', `session:${sessionId}`]);
 
     const payload: ReportedLightStateMessage = {
       state: this.lightService.getState(),
