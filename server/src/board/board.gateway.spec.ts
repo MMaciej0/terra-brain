@@ -14,6 +14,7 @@ describe('BoardGateway', () => {
   let socket: Socket;
   let status$: Subject<ReportedBoardStatus>;
   let serverEmit: Mock;
+  let serverTo: Mock;
   let server: Server;
   let boardService: Mocked<Pick<BoardService, 'getStatus' | 'status$'>>;
   let wsAuthenticator: Mocked<Pick<WsAuthenticator, 'authenticateConnection'>>;
@@ -22,8 +23,9 @@ describe('BoardGateway', () => {
     clientEmit = vi.fn();
     clientJoin = vi.fn();
     serverEmit = vi.fn();
+    serverTo = vi.fn().mockReturnValue({ emit: serverEmit });
     socket = { emit: clientEmit, join: clientJoin } as unknown as Socket;
-    server = { emit: serverEmit } as unknown as Server;
+    server = { to: serverTo } as unknown as Server;
     status$ = new Subject();
     boardService = { getStatus: vi.fn(), status$ };
     wsAuthenticator = { authenticateConnection: vi.fn() };
@@ -69,11 +71,12 @@ describe('BoardGateway', () => {
       expect(serverEmit).not.toHaveBeenCalled();
     });
 
-    it('broadcasts every board status change to all pages', () => {
+    it('broadcasts every board status change to signed-in pages', () => {
       gateway.afterInit(server);
 
       status$.next('offline');
 
+      expect(serverTo).toHaveBeenCalledWith('signed-in');
       expect(serverEmit).toHaveBeenCalledWith('board', { state: 'offline' });
       expect(serverEmit).toHaveBeenCalledTimes(1);
     });

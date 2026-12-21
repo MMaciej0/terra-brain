@@ -37,7 +37,7 @@ export class BoardGateway implements OnGatewayConnection, OnGatewayInit {
   afterInit(server: Server): void {
     this.boardService.status$.subscribe((state) => {
       const payload: ReportedBoardStatusMessage = { state };
-      server.emit('board', payload);
+      server.to('signed-in').emit('board', payload);
     });
   }
 }

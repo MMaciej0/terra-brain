@@ -14,6 +14,7 @@ describe('LightGateway', () => {
   let socket: Socket;
   let state$: Subject<ReportedLightState>;
   let serverEmit: Mock;
+  let serverTo: Mock;
   let server: Server;
   let lightService: Mocked<
     Pick<LightService, 'getState' | 'state$' | 'sendCommand'>
@@ -24,8 +25,9 @@ describe('LightGateway', () => {
     clientEmit = vi.fn();
     clientJoin = vi.fn();
     serverEmit = vi.fn();
+    serverTo = vi.fn().mockReturnValue({ emit: serverEmit });
     socket = { emit: clientEmit, join: clientJoin } as unknown as Socket;
-    server = { emit: serverEmit } as unknown as Server;
+    server = { to: serverTo } as unknown as Server;
     state$ = new Subject();
     lightService = { getState: vi.fn(), state$, sendCommand: vi.fn() };
     wsAuthenticator = { authenticateConnection: vi.fn() };
@@ -71,11 +73,12 @@ describe('LightGateway', () => {
       expect(serverEmit).not.toHaveBeenCalled();
     });
 
-    it('broadcasts every light state change to all pages', () => {
+    it('broadcasts every light state change to signed-in pages', () => {
       gateway.afterInit(server);
 
       state$.next('on');
 
+      expect(serverTo).toHaveBeenCalledWith('signed-in');
       expect(serverEmit).toHaveBeenCalledWith('light', { state: 'on' });
       expect(serverEmit).toHaveBeenCalledTimes(1);
     });

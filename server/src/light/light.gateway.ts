@@ -40,7 +40,7 @@ export class LightGateway implements OnGatewayConnection, OnGatewayInit {
   afterInit(server: Server): void {
     this.lightService.state$.subscribe((state) => {
       const payload: ReportedLightStateMessage = { state };
-      server.emit('light', payload);
+      server.to('signed-in').emit('light', payload);
     });
   }
 
