@@ -13,12 +13,24 @@ import {
 } from './light.schemas.js';
 import type { CommandAck } from '../common/command-ack.js';
 import { z } from 'zod';
+import { WsAuthenticator } from '@nestjs/authentication';
 
 @WebSocketGateway()
 export class LightGateway implements OnGatewayConnection, OnGatewayInit {
-  constructor(private readonly lightService: LightService) {}
+  constructor(
+    private readonly lightService: LightService,
+    private readonly wsAuthenticator: WsAuthenticator,
+  ) {}
 
-  handleConnection(client: Socket): void {
+  async handleConnection(client: Socket): Promise<void> {
+    const auth = await this.wsAuthenticator.authenticateConnection(client);
+
+    if (!auth) {
+      return;
+    }
+
+    await client.join('signed-in');
+
     const payload: ReportedLightStateMessage = {
       state: this.lightService.getState(),
     };

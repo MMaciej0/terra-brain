@@ -5,10 +5,12 @@ import type { Mock, Mocked } from 'vitest';
 import type { Server, Socket } from 'socket.io';
 import { Subject } from 'rxjs';
 import type { ReportedLightState } from './light.schemas.js';
+import { WsAuthenticator } from '@nestjs/authentication';
 
 describe('LightGateway', () => {
   let gateway: LightGateway;
   let clientEmit: Mock;
+  let clientJoin: Mock;
   let socket: Socket;
   let state$: Subject<ReportedLightState>;
   let serverEmit: Mock;
@@ -16,19 +18,23 @@ describe('LightGateway', () => {
   let lightService: Mocked<
     Pick<LightService, 'getState' | 'state$' | 'sendCommand'>
   >;
+  let wsAuthenticator: Mocked<Pick<WsAuthenticator, 'authenticateConnection'>>;
 
   beforeEach(async () => {
     clientEmit = vi.fn();
+    clientJoin = vi.fn();
     serverEmit = vi.fn();
-    socket = { emit: clientEmit } as unknown as Socket;
+    socket = { emit: clientEmit, join: clientJoin } as unknown as Socket;
     server = { emit: serverEmit } as unknown as Server;
     state$ = new Subject();
     lightService = { getState: vi.fn(), state$, sendCommand: vi.fn() };
+    wsAuthenticator = { authenticateConnection: vi.fn() };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         LightGateway,
         { provide: LightService, useValue: lightService },
+        { provide: WsAuthenticator, useValue: wsAuthenticator },
       ],
     }).compile();
 
@@ -36,11 +42,23 @@ describe('LightGateway', () => {
   });
 
   describe('handleConnection', () => {
-    it('sends the current light state to a page that connects', () => {
+    it('sends nothing to a page that is not signed in', async () => {
       lightService.getState.mockReturnValue('on');
+      wsAuthenticator.authenticateConnection.mockResolvedValue(null);
 
-      gateway.handleConnection(socket);
+      await gateway.handleConnection(socket);
 
+      expect(clientJoin).not.toHaveBeenCalled();
+      expect(clientEmit).not.toHaveBeenCalled();
+    });
+
+    it('lets a signed-in page join and sends it the current light state', async () => {
+      lightService.getState.mockReturnValue('on');
+      wsAuthenticator.authenticateConnection.mockResolvedValue({ user: {} });
+
+      await gateway.handleConnection(socket);
+
+      expect(clientJoin).toHaveBeenCalledWith('signed-in');
       expect(clientEmit).toHaveBeenCalledWith('light', { state: 'on' });
       expect(clientEmit).toHaveBeenCalledTimes(1);
     });
