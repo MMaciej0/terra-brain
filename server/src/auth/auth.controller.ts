@@ -1,5 +1,13 @@
-import { Body, Controller, Get, HttpCode, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  Post,
+  UseGuards,
+} from '@nestjs/common';
 import { CurrentUser, Public } from '@nestjs/authentication';
+import { ThrottlerGuard } from '@nestjs/throttler';
 import type { PublicUser } from '../users/users.table.js';
 import { type SignInBody, signInBodySchema } from './auth.schemas.js';
 import { AuthService } from './auth.service.js';
@@ -9,6 +17,7 @@ export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
   @Public()
+  @UseGuards(ThrottlerGuard)
   @Post('sign-in')
   @HttpCode(200)
   async signIn(@Body({ schema: signInBodySchema }) body: SignInBody) {
