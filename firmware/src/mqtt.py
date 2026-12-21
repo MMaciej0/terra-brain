@@ -1,8 +1,9 @@
 import json
 
+from mqtt_as import MQTTClient, config
+
 import credentials
 import light
-from mqtt_as import MQTTClient, config
 
 LIGHT_SET_TOPIC = "terra/light/set"
 LIGHT_STATE_TOPIC = "terra/light/state"
@@ -18,10 +19,16 @@ config["will"] = (STATUS_TOPIC, json.dumps({"state": "offline"}), True, 1)
 
 async def handle_messages(client):
     """Switch the light when a command arrives. Runs forever."""
-    async for topic, msg, _retained in client.queue:
+    async for topic, msg, retained in client.queue:
         topic = topic.decode()
 
         if topic != LIGHT_SET_TOPIC:
+            continue
+
+        # A command counts only when it is sent. A retained one is old, and the broker
+        # re-sends it on every reconnect, which would switch the light again.
+        if retained:
+            print("Ignored a retained command:", msg)
             continue
 
         try:
