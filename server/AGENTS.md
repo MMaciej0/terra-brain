@@ -33,7 +33,7 @@ When a task says how to test, follow it. When it says nothing, cover the behavio
 
 ## Database
 
-Drizzle tables live next to their feature as `*.table.ts` (Zod schemas are `*.schemas.ts`). Column keys are written in snake_case, exactly as in Postgres (`password_hash`, `created_at`), so database rows keep snake_case in TypeScript too. This is the project's convention, not a mistake: don't convert it or add Drizzle's `casing` option. Map names only where a library expects camelCase, such as the session store.
+Drizzle tables live next to their feature as `*.table.ts` (Zod schemas are `*.schemas.ts`; the ones the web page or the board also rely on live in `packages/contracts` and are imported from `@terra-brain/contracts`). Column keys are written in snake_case, exactly as in Postgres (`password_hash`, `created_at`), so database rows keep snake_case in TypeScript too. This is the project's convention, not a mistake: don't convert it or add Drizzle's `casing` option. Map names only where a library expects camelCase, such as the session store.
 
 ## Running it
 

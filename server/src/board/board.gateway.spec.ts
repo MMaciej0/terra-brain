@@ -4,7 +4,7 @@ import { BoardService } from './board.service.js';
 import type { Mock, Mocked } from 'vitest';
 import type { Server, Socket } from 'socket.io';
 import { Subject } from 'rxjs';
-import type { ReportedBoardStatus } from './board.schemas.js';
+import type { ReportedBoardStatus } from '@terra-brain/contracts';
 import { WsAuthenticator } from '@nestjs/authentication';
 
 describe('BoardGateway', () => {

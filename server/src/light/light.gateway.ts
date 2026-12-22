@@ -8,10 +8,10 @@ import {
 import { LightService } from './light.service.js';
 import type { Server, Socket } from 'socket.io';
 import {
+  type CommandAck,
   setLightCommandSchema,
   type ReportedLightStateMessage,
-} from './light.schemas.js';
-import type { CommandAck } from '../common/command-ack.js';
+} from '@terra-brain/contracts';
 import { z } from 'zod';
 import { type SessionRecord, WsAuthenticator } from '@nestjs/authentication';
 

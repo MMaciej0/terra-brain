@@ -1,6 +1,6 @@
 import { Controller, Logger } from '@nestjs/common';
 import { LightService } from './light.service.js';
-import { lightStateMessageSchema } from './light.schemas.js';
+import { lightStateMessageSchema } from '@terra-brain/contracts';
 import { EventPattern, Payload } from '@nestjs/microservices';
 
 @Controller('light')

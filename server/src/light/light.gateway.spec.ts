@@ -4,7 +4,7 @@ import { LightService } from './light.service.js';
 import type { Mock, Mocked } from 'vitest';
 import type { Server, Socket } from 'socket.io';
 import { Subject } from 'rxjs';
-import type { ReportedLightState } from './light.schemas.js';
+import type { ReportedLightState } from '@terra-brain/contracts';
 import { WsAuthenticator } from '@nestjs/authentication';
 
 describe('LightGateway', () => {

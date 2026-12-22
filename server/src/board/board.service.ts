@@ -1,6 +1,6 @@
 import { Inject, Injectable, OnModuleInit } from '@nestjs/common';
 import type { ClientMqtt, MqttStatus } from '@nestjs/microservices';
-import type { BoardStatus, ReportedBoardStatus } from './board.schemas.js';
+import type { BoardStatus, ReportedBoardStatus } from '@terra-brain/contracts';
 import { BehaviorSubject, distinctUntilChanged } from 'rxjs';
 import { MQTT_CLIENT } from '../mqtt/mqtt.constants.js';
 

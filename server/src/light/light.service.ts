@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { ClientProxy, MqttRecordBuilder } from '@nestjs/microservices';
 import { BehaviorSubject, distinctUntilChanged } from 'rxjs';
-import type { LightState, ReportedLightState } from './light.schemas.js';
+import type { LightState, ReportedLightState } from '@terra-brain/contracts';
 import { MQTT_CLIENT } from '../mqtt/mqtt.constants.js';
 
 @Injectable()

@@ -1,7 +1,7 @@
 import { Controller, Logger } from '@nestjs/common';
 import { EventPattern, Payload } from '@nestjs/microservices';
 import { BoardService } from './board.service.js';
-import { boardStatusMessageSchema } from './board.schemas.js';
+import { boardStatusMessageSchema } from '@terra-brain/contracts';
 
 @Controller('board')
 export class BoardController {

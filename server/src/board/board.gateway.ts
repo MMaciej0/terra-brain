@@ -5,7 +5,7 @@ import {
 } from '@nestjs/websockets';
 import { BoardService } from './board.service.js';
 import type { Server, Socket } from 'socket.io';
-import type { ReportedBoardStatusMessage } from './board.schemas.js';
+import type { ReportedBoardStatusMessage } from '@terra-brain/contracts';
 import { type SessionRecord, WsAuthenticator } from '@nestjs/authentication';
 
 /**

@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { emailSchema } from '../common/schemas.js';
+import { emailSchema } from '@terra-brain/contracts';
 
 export const createUserSchema = z.object({
   email: emailSchema,

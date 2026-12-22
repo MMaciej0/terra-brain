@@ -9,7 +9,7 @@ import {
 import { CurrentUser, Public } from '@nestjs/authentication';
 import { ThrottlerGuard } from '@nestjs/throttler';
 import type { PublicUser } from '../users/users.table.js';
-import { type SignInBody, signInBodySchema } from './auth.schemas.js';
+import { type SignInBody, signInBodySchema } from '@terra-brain/contracts';
 import { AuthService } from './auth.service.js';
 
 @Controller('auth')
