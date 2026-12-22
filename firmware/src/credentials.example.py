@@ -8,5 +8,10 @@ WIFI_PASSWORD = "your-wifi-password"
 # Used to upload code over Wi-Fi. Must be 4-9 characters.
 WEBREPL_PASSWORD = "secret12"
 
-# Address of the MQTT broker. In development, the laptop's address (`hostname -I`).
+# MQTT broker. Pick one setup:
+# - development: the laptop's address (`hostname -I`), no TLS, no login
+# - production: "terra.loopra.cc", TLS on, the board's login (MQTT_USER = "board")
 MQTT_HOST = "192.168.1.100"
+MQTT_TLS = False
+MQTT_USER = ""
+MQTT_PASSWORD = ""

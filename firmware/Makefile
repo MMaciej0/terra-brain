@@ -32,6 +32,7 @@ build: $(MQTT_AS_SRC) ## Put the board's files in build/ (contains credentials, 
 	rm -rf build
 	mkdir -p build/lib/mqtt_as
 	cp $(SRC) build/
+	cp certs/*.der build/
 	$(BIN)/mpy-cross $(MQTT_AS_SRC) -o build/lib/mqtt_as/__init__.mpy
 	@echo "Done. Board files are in build/"
 

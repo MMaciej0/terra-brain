@@ -1,4 +1,5 @@
 import json
+import ssl
 
 from mqtt_as import MQTTClient, config
 
@@ -15,6 +16,19 @@ config["server"] = credentials.MQTT_HOST
 config["queue_len"] = 1
 config["keepalive"] = 20
 config["will"] = (STATUS_TOPIC, json.dumps({"state": "offline"}), True, 1)
+
+if credentials.MQTT_TLS:
+    with open("isrg_root_x1.der", "rb") as ca_file:
+        ca = ca_file.read()
+
+    config["ssl"] = True
+    config["ssl_params"] = {
+        "server_hostname": credentials.MQTT_HOST,
+        "cert_reqs": ssl.CERT_REQUIRED,
+        "cadata": ca,
+    }
+    config["user"] = credentials.MQTT_USER
+    config["password"] = credentials.MQTT_PASSWORD
 
 
 async def handle_messages(client):

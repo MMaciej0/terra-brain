@@ -1,0 +1,2 @@
+# Our own modules, so imports sort the same in VS Code and in the terminal.
+src = ["src"]

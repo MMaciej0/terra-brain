@@ -2,3 +2,4 @@ esptool==5.7.0
 mpremote==1.29.0
 micropython-esp32-stubs==1.29.0.post1
 mpy-cross==1.29.0.post2
+ruff==0.17.8
