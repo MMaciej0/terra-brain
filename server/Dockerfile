@@ -1,7 +1,10 @@
+# Built from the repo root (the pnpm workspace): context ".", dockerfile server/Dockerfile.
+# What the build may see is listed in server/Dockerfile.dockerignore.
+#
 # Three stages:
-# - dev: Nest in watch mode. docker-compose-dev.yml mounts the source over /app,
+# - dev: Nest in watch mode. docker-compose-dev.yml mounts the repo over /app,
 #   so edits on the laptop restart the app inside the container.
-# - build: compiles TypeScript to dist/.
+# - build: compiles the server (and the workspace packages it uses) to dist/.
 # - production: only dist/, the migrations and the runtime packages
 #   (docker-compose-production.yml).
 FROM node:24-alpine AS dev
@@ -18,19 +21,25 @@ USER node
 WORKDIR /app
 
 # Package files first: Docker caches this layer, so changing only .ts files
-# doesn't reinstall everything.
-COPY --chown=node:node package.json ./
-COPY --chown=node:node pnpm-lock.yaml ./
-COPY --chown=node:node pnpm-workspace.yaml ./
-RUN pnpm install --frozen-lockfile
+# doesn't reinstall everything. Every workspace package.json is copied because
+# the lockfile lists them all; only the server and what it uses get installed.
+COPY --chown=node:node package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY --chown=node:node server/package.json server/
+COPY --chown=node:node web/package.json web/
+RUN pnpm install --frozen-lockfile --filter server...
 
 COPY --chown=node:node . .
 
+WORKDIR /app/server
 EXPOSE 3000
 CMD ["pnpm", "start:dev"]
 
 FROM dev AS build
-RUN pnpm build
+WORKDIR /app
+RUN pnpm --filter server... build
+# A copy of the server's production packages, with the workspace packages it uses
+# copied in (not linked), so the next stage needs nothing else from the repo.
+RUN pnpm --filter server --prod deploy /tmp/server
 
 FROM node:24-alpine AS production
 ENV NODE_ENV=production
@@ -41,13 +50,11 @@ RUN mkdir /app && chown node:node /app
 USER node
 WORKDIR /app
 
-COPY --chown=node:node package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-# The download caches aren't needed after the install (~50 MB smaller image).
-RUN pnpm install --prod --frozen-lockfile && rm -rf /home/node/.cache/pnpm /home/node/.local/share/pnpm
-
-COPY --from=build --chown=node:node /app/dist ./dist
+COPY --from=build --chown=node:node /tmp/server/package.json ./
+COPY --from=build --chown=node:node /tmp/server/node_modules ./node_modules
+COPY --from=build --chown=node:node /app/server/dist ./dist
 # Applied at startup by src/database/migrate.ts.
-COPY --from=build --chown=node:node /app/drizzle ./drizzle
+COPY --from=build --chown=node:node /app/server/drizzle ./drizzle
 
 EXPOSE 3000
 CMD ["node", "dist/main.js"]

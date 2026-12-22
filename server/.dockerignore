@@ -1,9 +1,0 @@
-# Built or installed inside the container
-node_modules
-dist
-coverage
-*.tsbuildinfo
-
-# Secrets never go into an image
-.env
-.env.*

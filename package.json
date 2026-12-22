@@ -1,0 +1,9 @@
+{
+  "name": "terra-brain",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.21.0",
+  "scripts": {
+    "build:contracts": "pnpm --filter @terra-brain/contracts build"
+  }
+}

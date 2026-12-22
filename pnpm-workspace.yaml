@@ -1,0 +1,12 @@
+packages:
+  - server
+  - web
+  - packages/*
+
+# One version for packages that server, web and contracts must agree on.
+# Use it in a package.json as "zod": "catalog:".
+catalog:
+  zod: ^4.6.7
+
+allowBuilds:
+  esbuild: true

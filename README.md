@@ -20,7 +20,7 @@ See the roadmap in [`docs/plan.md`](docs/plan.md).
 | [`web/`](web/) | Web dashboard (planned) | TypeScript, React, Vite |
 | [`docs/`](docs/) | Roadmap, hardware notes, decision records | Markdown |
 
-Each folder uses the tooling of its own language. There is no shared root build.
+Each folder uses the tooling of its own language. `server/` and `web/` (and the shared TypeScript packages in `packages/`) form one pnpm workspace: one `pnpm-lock.yaml` at the root, listed in `pnpm-workspace.yaml`. Versions every package must agree on, such as Zod, sit in its `catalog:`.
 
 ## Hardware
 

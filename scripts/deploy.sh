@@ -21,10 +21,13 @@ done
 # --project-directory: relative paths (./secrets) point at the live folder, where the secrets are.
 docker compose --project-directory "$LIVE" -f "$INCOMING/docker-compose-production.yml" config --quiet
 
-mkdir -p "$LIVE/mosquitto/production" "$LIVE/server"
+mkdir -p "$LIVE/mosquitto/production" "$LIVE/server" "$LIVE/web"
 rsync -a --inplace "$INCOMING/docker-compose-production.yml" "$LIVE/docker-compose-production.yml"
 rsync -a --inplace --delete "$INCOMING/mosquitto/production/" "$LIVE/mosquitto/production/"
+# The pnpm workspace the server image is built from (context: the live folder).
+rsync -a "$INCOMING/package.json" "$INCOMING/pnpm-lock.yaml" "$INCOMING/pnpm-workspace.yaml" "$LIVE/"
 rsync -a --delete "$INCOMING/server/" "$LIVE/server/"
+rsync -a --delete "$INCOMING/web/" "$LIVE/web/"
 
 cd "$LIVE"
 compose=(docker compose -f docker-compose-production.yml)

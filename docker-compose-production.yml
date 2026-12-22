@@ -17,7 +17,9 @@ services:
 
   server:
     build:
-      context: ./server
+      # The pnpm workspace root. server/Dockerfile.dockerignore keeps secrets/ out of the build.
+      context: .
+      dockerfile: server/Dockerfile
       target: production
     restart: unless-stopped
     # DATABASE_URL and MQTT_URL (with the broker's "server" password).

@@ -1,0 +1,19 @@
+# Allowlist: the build context is the repo root, which on the VPS also holds secrets/.
+# Everything is left out except what the web image needs.
+*
+!package.json
+!pnpm-lock.yaml
+!pnpm-workspace.yaml
+!server/package.json
+!web
+!packages
+
+# Built or installed inside the container
+**/node_modules
+**/dist
+**/coverage
+**/*.tsbuildinfo
+
+# Secrets never go into an image
+**/.env
+**/.env.*

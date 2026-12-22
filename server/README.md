@@ -14,7 +14,7 @@ docker logs -f terra-server                             # watch Nest's output
 docker compose -f docker-compose-dev.yml down           # stop everything
 ```
 
-The server listens on <http://localhost:3000>. Your `server/` folder is mounted into the container, so saving a file restarts Nest by itself.
+The server listens on <http://localhost:3000>. The repo is mounted into the container (the server is part of the pnpm workspace), so saving a file restarts Nest by itself.
 
 Don't run `pnpm start:dev` on the laptop at the same time: port 3000 is taken, and both would write to `dist/`.
 
@@ -34,6 +34,12 @@ The container runs `pnpm install` every time it starts. So after a `git pull` wi
 
 ```bash
 docker compose -f docker-compose-dev.yml restart server
+```
+
+If the install fails because `node_modules` looks wrong (for example after the switch to the workspace), recreate the container with fresh `node_modules` volumes:
+
+```bash
+docker compose -f docker-compose-dev.yml up -d --build -V server
 ```
 
 ## Code layout

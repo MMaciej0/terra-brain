@@ -10,17 +10,20 @@ services:
   server:
     container_name: terra-server
     build:
-      context: ./server
+      # The pnpm workspace: the server uses packages from packages/.
+      context: .
+      dockerfile: server/Dockerfile
       target: dev
     ports:
       - "3000:3000"
     volumes:
       # Your code, live: edits on the laptop restart Nest in the container.
-      - ./server:/app
+      - .:/app
       # Keep the container's own node_modules; don't use the laptop's.
       - /app/node_modules
+      - /app/server/node_modules
     # Install on every start, so after a git pull with new packages a restart is enough.
-    command: sh -c "pnpm install --frozen-lockfile && pnpm start:dev"
+    command: sh -c "pnpm install --frozen-lockfile --filter server... && pnpm start:dev"
     environment:
       - MQTT_URL=mqtt://mosquitto:1883
       - DATABASE_URL=postgres://terra_brain:terra_brain@postgres:5432/terra_brain
@@ -36,14 +39,16 @@ services:
   web:
     container_name: terra-web
     build:
-      context: ./web
+      context: .
+      dockerfile: web/Dockerfile
       target: dev
     ports:
       - "5173:5173"
     volumes:
-      - ./web:/app
+      - .:/app
       - /app/node_modules
-    command: sh -c "pnpm install --frozen-lockfile && pnpm dev --host"
+      - /app/web/node_modules
+    command: sh -c "pnpm install --frozen-lockfile --filter web... && pnpm dev --host"
     environment:
       # Vite forwards /api and /socket.io here (vite.config.ts).
       - API_URL=http://server:3000
