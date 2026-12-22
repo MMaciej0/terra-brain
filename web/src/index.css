@@ -1,1 +1,106 @@
 @import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
+@import '@fontsource-variable/figtree';
+
+/*
+ * shadcn components carry dark: classes. Tied to a .dark class we never set, so a phone in
+ * dark mode doesn't apply them over our light colours (Tailwind's default follows the OS).
+ */
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Colours from the approved panel design (light theme only, no dark mode).
+ * shadcn components read the standard names (primary, muted, border...).
+ * The extra ones are ours: success/warning for the status chips and banner,
+ * lamp for the amber "light is on" look (the only place amber is used), and field
+ * for the input background.
+ */
+:root {
+  --radius: 1rem;
+
+  --background: #f3f5f0;
+  --foreground: #17231c;
+  --card: #ffffff;
+  --card-foreground: #17231c;
+  --popover: #ffffff;
+  --popover-foreground: #17231c;
+  --primary: #2e6b47;
+  --primary-foreground: #ffffff;
+  --secondary: #e4eae3;
+  --secondary-foreground: #17231c;
+  --muted: #eef2ec;
+  --muted-foreground: #55635a;
+  --accent: #e3efe6;
+  --accent-foreground: #17231c;
+  --destructive: #8e3420;
+  --border: #d3dbd2;
+  --input: #cbd4ca;
+  --ring: #2e6b47;
+
+  --field: #f8faf7;
+  --success: #e3f1e7;
+  --success-foreground: #1f5c37;
+  --warning: #fff1d6;
+  --warning-foreground: #6e4300;
+  --lamp: #fff4d9;
+  --lamp-foreground: #8a5a00;
+  --lamp-border: #d9a43a;
+}
+
+@theme inline {
+  --font-sans: 'Figtree Variable', system-ui, sans-serif;
+  --font-heading: var(--font-sans);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-field: var(--field);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-lamp: var(--lamp);
+  --color-lamp-foreground: var(--lamp-foreground);
+  --color-lamp-border: var(--lamp-border);
+
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+  button:not(:disabled),
+  [role='button']:not(:disabled) {
+    cursor: pointer;
+  }
+}
