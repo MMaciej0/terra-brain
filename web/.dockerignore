@@ -1,0 +1,10 @@
+# Installed or built inside the container
+node_modules
+dist
+*.tsbuildinfo
+
+# Secrets never go into an image
+.env
+.env.*
+.dockerignore
+Dockerfile

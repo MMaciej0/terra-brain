@@ -33,6 +33,24 @@ services:
       - postgres
       - postgres-test
 
+  web:
+    container_name: terra-web
+    build:
+      context: ./web
+      target: dev
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./web:/app
+      - /app/node_modules
+    command: sh -c "pnpm install --frozen-lockfile && pnpm dev --host"
+    environment:
+      # Vite forwards /api and /socket.io here (vite.config.ts).
+      - API_URL=http://server:3000
+      - pnpm_config_store_dir=/home/node/.local/share/pnpm/store
+    depends_on:
+      - server
+
   postgres:
     image: postgres:18
     container_name: terra-database

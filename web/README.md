@@ -4,6 +4,18 @@ Web dashboard for monitoring the terrarium (temperature, humidity) and controlli
 
 React with TypeScript, built with Vite and managed with pnpm, see [ADR-0003](../docs/decisions/0003-nestjs-postgres-react.md).
 
+## Running it
+
+The dev server runs in Docker with the rest of the stack (`docker-compose-dev.yml` in the repo root):
+
+```sh
+docker compose -f docker-compose-dev.yml up -d web
+```
+
+Open http://localhost:5173. Vite forwards `/api` and `/socket.io` to the server container, like nginx does in production, so the app calls `/api/...` with no host and the session cookie just works.
+
+Packages are installed inside the container. Run commands there, for example `docker compose -f docker-compose-dev.yml exec web pnpm lint`. After adding a package on the laptop, restart the container (`docker compose -f docker-compose-dev.yml restart web`).
+
 ## Scripts
 
 - `pnpm dev`: the dev server with hot reload
