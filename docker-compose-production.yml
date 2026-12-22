@@ -15,6 +15,42 @@ services:
           - terra-mosquitto
       internal: {}
 
+  server:
+    build:
+      context: ./server
+      target: production
+    restart: unless-stopped
+    # DATABASE_URL and MQTT_URL (with the broker's "server" password).
+    env_file: ./secrets/server.env
+    networks:
+      edge:
+        aliases:
+          - terra-server
+      internal: {}
+    depends_on:
+      mosquitto:
+        condition: service_started
+      postgres:
+        condition: service_healthy
+
+  postgres:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: terra_brain
+      POSTGRES_DB: terra_brain
+    # POSTGRES_PASSWORD
+    env_file: ./secrets/postgres.env
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "terra_brain", "-d", "terra_brain"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
 networks:
   edge:
     external: true
@@ -22,3 +58,4 @@ networks:
 
 volumes:
   mosquitto_data: {}
+  postgres_data: {}

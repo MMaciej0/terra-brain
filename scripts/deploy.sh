@@ -3,27 +3,34 @@ set -euo pipefail
 
 INCOMING=/srv/terra-brain/incoming
 LIVE=/srv/terra-brain
-PASSWORD_FILE="$LIVE/secrets/mosquitto.passwd"
+# Created by hand on the server, never in git.
+SECRETS=(mosquitto.passwd server.env postgres.env)
 
 cleanup() {
   rm -rf "$INCOMING"
 }
 trap cleanup EXIT
 
-if [[ ! -f "$PASSWORD_FILE" ]]; then
-  echo "Missing $PASSWORD_FILE. It is created by hand on the server, see docs/deployment.md." >&2
-  exit 1
-fi
+for secret in "${SECRETS[@]}"; do
+  if [[ ! -f "$LIVE/secrets/$secret" ]]; then
+    echo "Missing $LIVE/secrets/$secret. It is created by hand on the server, see docs/deployment.md." >&2
+    exit 1
+  fi
+done
 
-docker compose -f "$INCOMING/docker-compose-production.yml" config --quiet
+# --project-directory: relative paths (./secrets) point at the live folder, where the secrets are.
+docker compose --project-directory "$LIVE" -f "$INCOMING/docker-compose-production.yml" config --quiet
 
-mkdir -p "$LIVE/mosquitto/production"
+mkdir -p "$LIVE/mosquitto/production" "$LIVE/server"
 rsync -a --inplace "$INCOMING/docker-compose-production.yml" "$LIVE/docker-compose-production.yml"
 rsync -a --inplace --delete "$INCOMING/mosquitto/production/" "$LIVE/mosquitto/production/"
+rsync -a --delete "$INCOMING/server/" "$LIVE/server/"
 
 cd "$LIVE"
 compose=(docker compose -f docker-compose-production.yml)
 
+# Build first: if the build fails, the running server stays as it is.
+"${compose[@]}" build server
 "${compose[@]}" up -d --remove-orphans
 # Mosquitto reads its config only when it starts, and `up -d` doesn't restart a container
 # when only a mounted file changed. The board reconnects by itself within seconds.
@@ -35,4 +42,16 @@ if [[ -z "$("${compose[@]}" ps --status running --quiet mosquitto)" ]]; then
   echo "Mosquitto is not running" >&2
   exit 1
 fi
-echo "terra-brain deployed"
+
+# The server answers only after its migrations ran and it reached the broker.
+# 401 from /api/auth/me means it's up (nobody is signed in here).
+for _ in {1..30}; do
+  if "${compose[@]}" exec -T server node -e "fetch('http://localhost:3000/api/auth/me').then((r) => process.exit(r.status === 401 ? 0 : 1), () => process.exit(1))" 2>/dev/null; then
+    echo "terra-brain deployed"
+    exit 0
+  fi
+  sleep 2
+done
+"${compose[@]}" logs --tail 50 server
+echo "The server did not start within 60 s" >&2
+exit 1

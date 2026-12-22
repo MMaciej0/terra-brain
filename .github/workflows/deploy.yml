@@ -42,6 +42,7 @@ jobs:
           mkdir -p incoming/mosquitto
           cp docker-compose-production.yml scripts/deploy.sh incoming/
           cp -r mosquitto/production incoming/mosquitto/
+          cp -r server incoming/
           scp -r incoming "deploy@$DEPLOY_HOST:/srv/terra-brain/"
 
       - name: Run deploy.sh
