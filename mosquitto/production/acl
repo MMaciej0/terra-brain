@@ -1,0 +1,12 @@
+# Anything not listed here is denied.
+
+user board
+topic write terra/light/state
+# Also covers its last will: the broker publishes it with the board's permissions.
+topic write terra/status
+topic read terra/light/set
+
+user server
+topic write terra/light/set
+topic read terra/light/state
+topic read terra/status

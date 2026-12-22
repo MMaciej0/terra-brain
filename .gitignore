@@ -31,3 +31,6 @@ server/.claude/
 # os
 .DS_Store
 Thumbs.db
+
+# Production secrets live only on the server (/srv/terra-brain/secrets).
+/secrets/
