@@ -18,6 +18,7 @@ See the roadmap in [`docs/plan.md`](docs/plan.md).
 | [`firmware/`](firmware/) | MicroPython code for the board (`src/` is what gets uploaded) | Python venv, `esptool`, `mpremote` |
 | [`server/`](server/) | Backend for control, readings and schedules (planned) | TypeScript, NestJS, Postgres |
 | [`web/`](web/) | Web dashboard (planned) | TypeScript, React, Vite |
+| [`packages/contracts/`](packages/contracts/) | Zod schemas shared by server and web | TypeScript, Zod |
 | [`docs/`](docs/) | Roadmap, hardware notes, decision records | Markdown |
 
 Each folder uses the tooling of its own language. `server/` and `web/` (and the shared TypeScript packages in `packages/`) form one pnpm workspace: one `pnpm-lock.yaml` at the root, listed in `pnpm-workspace.yaml`. Versions every package must agree on, such as Zod, sit in its `catalog:`.

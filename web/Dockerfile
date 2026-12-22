@@ -22,6 +22,7 @@ WORKDIR /app
 COPY --chown=node:node package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY --chown=node:node server/package.json server/
 COPY --chown=node:node web/package.json web/
+COPY --chown=node:node packages/contracts/package.json packages/contracts/
 RUN pnpm install --frozen-lockfile --filter web...
 
 COPY --chown=node:node . .

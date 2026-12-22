@@ -38,6 +38,7 @@
     "@nestjs/platform-socket.io": "^12.7.1",
     "@nestjs/throttler": "^6.8.0",
     "@nestjs/websockets": "^12.7.1",
+    "@terra-brain/contracts": "workspace:*",
     "drizzle-orm": "^1.0.0-rc.6",
     "mqtt": "^5.17.0",
     "pg": "^8.23.1",

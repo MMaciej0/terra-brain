@@ -43,7 +43,7 @@ jobs:
           cp docker-compose-production.yml scripts/deploy.sh incoming/
           cp package.json pnpm-lock.yaml pnpm-workspace.yaml incoming/
           cp -r mosquitto/production incoming/mosquitto/
-          cp -r server incoming/
+          cp -r server packages incoming/
           # The lockfile lists every workspace package, so the server build needs this file too.
           cp web/package.json incoming/web/
           scp -r incoming "deploy@$DEPLOY_HOST:/srv/terra-brain/"

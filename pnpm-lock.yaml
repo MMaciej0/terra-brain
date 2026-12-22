@@ -198,6 +198,19 @@ importers:
 
   .: {}
 
+  packages/contracts:
+    dependencies:
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.7
+    devDependencies:
+      prettier:
+        specifier: ^3.10.3
+        version: 3.10.3
+      typescript:
+        specifier: ^6.0.2
+        version: 6.0.3
+
   server:
     dependencies:
       '@inquirer/prompts':
@@ -233,6 +246,9 @@ importers:
       '@nestjs/websockets':
         specifier: ^12.7.1
         version: 12.7.1(@nestjs/common@12.6.3(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@7.2.0))(@nestjs/core@12.6.3)(@nestjs/platform-socket.io@12.7.1)(reflect-metadata@0.2.2)(rxjs@7.8.2)
+      '@terra-brain/contracts':
+        specifier: workspace:*
+        version: link:../packages/contracts
       drizzle-orm:
         specifier: ^1.0.0-rc.6
         version: 1.0.0-rc.6(@opentelemetry/api@1.9.1)(@types/pg@8.23.1)(pg@8.23.1)(zod@4.6.7)
@@ -318,6 +334,9 @@ importers:
       '@tailwindcss/vite':
         specifier: ^4.3.5
         version: 4.3.5(vite@8.4.5(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16))
+      '@terra-brain/contracts':
+        specifier: workspace:*
+        version: link:../packages/contracts
       class-variance-authority:
         specifier: ^0.7.1
         version: 0.7.1

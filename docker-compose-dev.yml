@@ -22,6 +22,7 @@ services:
       # Keep the container's own node_modules; don't use the laptop's.
       - /app/node_modules
       - /app/server/node_modules
+      - /app/packages/contracts/node_modules
     # Install on every start, so after a git pull with new packages a restart is enough.
     command: sh -c "pnpm install --frozen-lockfile --filter server... && pnpm start:dev"
     environment:
@@ -32,9 +33,14 @@ services:
       # filesystem), so pnpm would otherwise create a new store there and refuse to install.
       - pnpm_config_store_dir=/home/node/.local/share/pnpm/store
     depends_on:
-      - mosquitto
-      - postgres
-      - postgres-test
+      mosquitto:
+        condition: service_started
+      postgres:
+        condition: service_started
+      postgres-test:
+        condition: service_started
+      contracts:
+        condition: service_healthy
 
   web:
     container_name: terra-web
@@ -48,13 +54,38 @@ services:
       - .:/app
       - /app/node_modules
       - /app/web/node_modules
+      - /app/packages/contracts/node_modules
     command: sh -c "pnpm install --frozen-lockfile --filter web... && pnpm dev --host"
     environment:
       # Vite forwards /api and /socket.io here (vite.config.ts).
       - API_URL=http://server:3000
       - pnpm_config_store_dir=/home/node/.local/share/pnpm/store
     depends_on:
-      - server
+      server:
+        condition: service_started
+      contracts:
+        condition: service_healthy
+
+  # Rebuilds packages/contracts/dist on every save; server and web read the compiled files.
+  contracts:
+    container_name: terra-contracts
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+      target: dev
+    working_dir: /app/packages/contracts
+    volumes:
+      - .:/app
+      - /app/node_modules
+      - /app/server/node_modules
+      - /app/packages/contracts/node_modules
+    command: sh -c "pnpm install --frozen-lockfile --filter @terra-brain/contracts && pnpm dev"
+    environment:
+      - pnpm_config_store_dir=/home/node/.local/share/pnpm/store
+    healthcheck:
+      test: ["CMD", "test", "-f", "/app/packages/contracts/dist/index.js"]
+      interval: 2s
+      retries: 30
 
   postgres:
     image: postgres:18
