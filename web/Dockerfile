@@ -1,9 +1,12 @@
 # Built from the repo root (the pnpm workspace): context ".", dockerfile web/Dockerfile.
 # What the build may see is listed in web/Dockerfile.dockerignore.
 #
-# Dev only for now: Vite with hot reload. docker-compose-dev.yml mounts the repo
-# over /app, so edits on the laptop show in the browser at once.
-# TODO: add build + production stages when the web goes to the VPS.
+# Three stages:
+# - dev: Vite with hot reload. docker-compose-dev.yml mounts the repo over /app,
+#   so edits on the laptop show in the browser at once.
+# - build: the static files, in web/dist.
+# - production: nginx serving those files (docker-compose-production.yml).
+#   The edge nginx forwards /api and /socket.io to the server and the rest here.
 FROM node:24-alpine AS dev
 
 # Corepack installs the pnpm version from package.json ("packageManager").
@@ -31,3 +34,12 @@ WORKDIR /app/web
 EXPOSE 5173
 # --host: listen on all interfaces, or the laptop can't reach Vite inside the container.
 CMD ["pnpm", "dev", "--host"]
+
+FROM dev AS build
+WORKDIR /app
+# web... builds the workspace packages the web uses (contracts) first.
+RUN pnpm --filter web... build
+
+FROM nginx:1.31-alpine AS production
+COPY web/nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=build /app/web/dist /usr/share/nginx/html

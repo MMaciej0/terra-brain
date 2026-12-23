@@ -35,6 +35,19 @@ services:
       postgres:
         condition: service_healthy
 
+  web:
+    build:
+      # web/Dockerfile.dockerignore keeps secrets/ out of the build.
+      context: .
+      dockerfile: web/Dockerfile
+      target: production
+    restart: unless-stopped
+    # Only the edge nginx talks to it; it serves static files and needs nothing else.
+    networks:
+      edge:
+        aliases:
+          - terra-web
+
   postgres:
     image: postgres:18
     restart: unless-stopped

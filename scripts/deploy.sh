@@ -33,8 +33,8 @@ rsync -a --delete "$INCOMING/web/" "$LIVE/web/"
 cd "$LIVE"
 compose=(docker compose -f docker-compose-production.yml)
 
-# Build first: if the build fails, the running server stays as it is.
-"${compose[@]}" build server
+# Build first: if a build fails, the running containers stay as they are.
+"${compose[@]}" build server web
 "${compose[@]}" up -d --remove-orphans
 # Mosquitto reads its config only when it starts, and `up -d` doesn't restart a container
 # when only a mounted file changed. The board reconnects by itself within seconds.
