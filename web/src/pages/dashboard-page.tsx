@@ -1,27 +1,27 @@
-import { useState } from 'react';
-import type { LightState, ReportedLightState } from '@terra-brain/contracts';
+import { WifiOff } from 'lucide-react';
 
 import { Container } from '@/components/container';
 import { Logo } from '@/components/logo';
+import { Alert } from '@/components/ui/alert';
 import { useAuth } from '@/features/auth/auth-context';
 import { SignOutButton } from '@/features/auth/sign-out-button';
+import { BoardCard } from '@/features/dashboard/board-card';
 import { Greeting } from '@/features/dashboard/greeting';
-import { LightCard } from '@/features/dashboard/light-card';
+import { LightCard, type LightLock } from '@/features/dashboard/light-card';
+import { useTerrarium } from '@/features/dashboard/use-terrarium';
 
 export function DashboardPage() {
   const { user } = useAuth();
-  // TODO: demo state so the tiles can be clicked. Replace with the socket: `light` events
-  // set the state, `light:set` sends the command, and the ack clears pending.
-  const [light, setLight] = useState<ReportedLightState>('off');
-  const [pending, setPending] = useState<LightState | null>(null);
+  const { connection, board, light, pending, commandError, switchLight } =
+    useTerrarium();
 
-  const setLightDemo = (target: LightState) => {
-    setPending(target);
-    setTimeout(() => {
-      setLight(target);
-      setPending(null);
-    }, 1400);
-  };
+  // 'unknown' locks too: right after a reconnect the board's status hasn't arrived yet.
+  const lockedBy: LightLock | null =
+    connection !== 'connected'
+      ? 'connection'
+      : board !== 'online'
+        ? 'board'
+        : null;
 
   return (
     <Container asChild>
@@ -38,12 +38,21 @@ export function DashboardPage() {
 
         <Greeting name={user?.name ?? null} />
 
+        {connection === 'lost' && (
+          <Alert variant="warning">
+            <WifiOff />
+            Lost the connection to the server. Reconnecting…
+          </Alert>
+        )}
+
         <div className="flex flex-wrap items-start gap-4">
+          <BoardCard status={board} />
           <LightCard
             state={light}
             pending={pending}
-            disabled={false}
-            onSet={setLightDemo}
+            lockedBy={lockedBy}
+            error={commandError}
+            onSet={switchLight}
           />
         </div>
       </main>

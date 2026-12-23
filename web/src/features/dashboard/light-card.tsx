@@ -3,6 +3,8 @@ import { cva } from 'class-variance-authority';
 import type { LightState, ReportedLightState } from '@terra-brain/contracts';
 
 import { Card } from '@/components/ui/card';
+import type { CommandError } from '@/features/dashboard/use-terrarium';
+import { cn } from '@/lib/utils';
 
 const titles: Record<ReportedLightState, string> = {
   on: 'Light is on',
@@ -23,23 +25,45 @@ const iconBoxVariants = cva(
   },
 );
 
+/** Why both tiles are locked: no socket to the server, or the board isn't online. */
+export type LightLock = 'connection' | 'board';
+
+const lockHints: Record<LightLock, string> = {
+  connection: 'Controls are paused until the server connection is back.',
+  board: 'The board is offline. Controls are paused until it’s back.',
+};
+
+const errorHints: Record<CommandError, string> = {
+  rejected: 'The server didn’t accept the command. Try again.',
+  no_response: 'The board didn’t confirm the change. Check that it’s powered.',
+};
+
 type LightCardProps = {
   state: ReportedLightState;
   /** The state asked for and not yet confirmed by the board. */
   pending: LightState | null;
-  /** Board offline or no server connection: both tiles locked. */
-  disabled: boolean;
+  lockedBy: LightLock | null;
+  error: CommandError | null;
   onSet: (state: LightState) => void;
 };
 
-export function LightCard({ state, pending, disabled, onSet }: LightCardProps) {
-  const locked = disabled || pending !== null;
+export function LightCard({
+  state,
+  pending,
+  lockedBy,
+  error,
+  onSet,
+}: LightCardProps) {
+  const locked = lockedBy !== null || pending !== null;
+  const showError = pending === null && lockedBy === null && error !== null;
   const hint =
     pending !== null
       ? 'Waiting for the board to confirm.'
-      : disabled
-        ? 'Controls are paused until the board is back.'
-        : 'The board confirms each change in a moment.';
+      : lockedBy !== null
+        ? lockHints[lockedBy]
+        : error !== null
+          ? errorHints[error]
+          : 'The board confirms each change in a moment.';
 
   return (
     <Card className="flex-[2_1_420px] gap-4 p-4.5">
@@ -70,7 +94,15 @@ export function LightCard({ state, pending, disabled, onSet }: LightCardProps) {
         />
       </div>
 
-      <p className="text-[15px] leading-[21px] text-muted-foreground">{hint}</p>
+      <p
+        role={showError ? 'alert' : undefined}
+        className={cn(
+          'text-[15px] leading-[21px] text-muted-foreground',
+          showError && 'font-medium text-destructive',
+        )}
+      >
+        {hint}
+      </p>
     </Card>
   );
 }
