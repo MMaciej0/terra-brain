@@ -5,6 +5,7 @@ type AuthContextValue = {
   user: MeResponse | null;
   isLoading: boolean;
   setUser: (user: MeResponse | null) => void;
+  signOut: () => Promise<void>;
 };
 
 export const AuthContext = createContext<AuthContextValue | null>(null);

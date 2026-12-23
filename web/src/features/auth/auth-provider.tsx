@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { meResponseSchema, type MeResponse } from '@terra-brain/contracts';
 
 import { AuthContext } from '@/features/auth/auth-context';
-import { apiFetch } from '@/lib/apiFetch';
+import { apiFetch, apiSend } from '@/lib/apiFetch';
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<MeResponse | null>(null);
@@ -25,7 +25,20 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     fetchMe();
   }, []);
 
+  const signOut = async () => {
+    try {
+      await apiSend('/auth/sign-out', { method: 'POST' });
+    } catch {
+      // Sign out on screen anyway: a 401 means the session had already expired. After a
+      // network error the cookie may still be valid, so a reload can sign the user back in.
+    } finally {
+      setUser(null);
+    }
+  };
+
   return (
-    <AuthContext value={{ user, setUser, isLoading }}>{children}</AuthContext>
+    <AuthContext value={{ user, setUser, isLoading, signOut }}>
+      {children}
+    </AuthContext>
   );
 };
