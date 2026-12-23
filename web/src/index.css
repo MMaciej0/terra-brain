@@ -14,8 +14,8 @@
  * shadcn components read the standard names (primary, muted, border...).
  * The extra ones are ours: success/warning for the status chips and banner,
  * destructive-muted/-border for the login error box and the invalid input,
- * lamp for the amber "light is on" look (the only place amber is used), and field
- * for the input background.
+ * lamp for the amber "light is on" look (the only place amber is used), idle for the
+ * grey "light is off" look, and field for the input background.
  */
 :root {
   --background: #f3f5f0;
@@ -47,6 +47,10 @@
   --lamp: #fff4d9;
   --lamp-foreground: #8a5a00;
   --lamp-border: #d9a43a;
+  --lamp-glow: #ffe7a8;
+  --idle: #e9eee9;
+  --idle-foreground: #4a554e;
+  --idle-border: #8fa096;
 }
 
 @theme inline {
@@ -82,6 +86,10 @@
   --color-lamp: var(--lamp);
   --color-lamp-foreground: var(--lamp-foreground);
   --color-lamp-border: var(--lamp-border);
+  --color-lamp-glow: var(--lamp-glow);
+  --color-idle: var(--idle);
+  --color-idle-foreground: var(--idle-foreground);
+  --color-idle-border: var(--idle-border);
 
   /* The design's corners: 12 icon button, 14 input, 16 button, 20 light tile, 24 card. */
   --radius-sm: 0.75rem;
