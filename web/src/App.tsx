@@ -1,6 +1,11 @@
-import { CircleAlert, Eye, LogOut, WifiOff } from 'lucide-react';
+import { useState } from 'react';
+import { Controller, useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { CircleAlert, Eye, EyeOff } from 'lucide-react';
+import { signInBodySchema, type SignInBody } from '@terra-brain/contracts';
 
 import { Container } from '@/components/container';
+import { Logo } from '@/components/logo';
 import { Alert } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -11,76 +16,135 @@ import {
   FieldLabel,
 } from '@/components/ui/field';
 import { Input } from '@/components/ui/input';
+import { apiSend } from '@/lib/apiFetch';
+import { errorKey, type ErrorKey } from '@/lib/errors';
 
-// TODO: component showcase only. Delete when the login and dashboard pages exist.
+const rootErrorMessages: Record<string, string> = {
+  invalid_credentials: 'Invalid email or password.',
+  too_many_attempts: 'Too many attempts. Try again in a few minutes.',
+  network: 'Can’t reach the server. Check your connection.',
+  unknown: 'Something went wrong. Try again.',
+} satisfies Record<ErrorKey, string>;
+
 export default function App() {
+  const [showPassword, setShowPassword] = useState(false);
+
+  const form = useForm<SignInBody>({
+    resolver: zodResolver(signInBodySchema),
+    defaultValues: {
+      email: '',
+      password: '',
+    },
+  });
+
+  const rootError = form.formState.errors.root;
+
+  const onSubmit = async (data: SignInBody) => {
+    try {
+      await apiSend('/auth/sign-in', {
+        method: 'POST',
+        body: JSON.stringify(data),
+      });
+    } catch (error) {
+      form.setError('root', { type: errorKey(error) });
+      return;
+    }
+
+    // fetch user/me
+
+    // navigate
+  };
+
   return (
     <Container asChild size="narrow">
-      <main className="flex min-h-svh flex-col gap-8">
-        <section className="flex flex-col gap-3">
-          <h2 className="text-sm font-semibold text-muted-foreground">
-            Buttons
-          </h2>
-          <Button>Sign in</Button>
-          <Button disabled>Sign in (disabled)</Button>
-          <div className="flex items-center gap-3">
-            <Button variant="outline" size="sm">
-              <LogOut />
-              Sign out
-            </Button>
-            <Button variant="ghost" size="icon" aria-label="Show password">
-              <Eye />
-            </Button>
-          </div>
-        </section>
+      <main className="flex min-h-svh flex-col justify-center gap-6">
+        <header className="flex flex-col items-center gap-3 text-center">
+          <Logo />
+          <h1 className="text-[28px] leading-tight font-bold">Terra Brain</h1>
+        </header>
 
-        <section className="flex flex-col gap-3">
-          <h2 className="text-sm font-semibold text-muted-foreground">
-            Alerts
-          </h2>
-          <Alert variant="warning">
-            <WifiOff />
-            Lost connection to the server. Reconnecting…
-          </Alert>
-        </section>
-
-        <section className="flex flex-col gap-3">
-          <h2 className="text-sm font-semibold text-muted-foreground">
-            Card with fields
-          </h2>
-          <Card>
+        <Card asChild>
+          <form noValidate onSubmit={form.handleSubmit(onSubmit)}>
             <FieldGroup>
-              <Field>
-                <FieldLabel htmlFor="email">Email</FieldLabel>
-                <Input id="email" type="email" placeholder="you@example.com" />
-              </Field>
-              <Field>
-                <FieldLabel htmlFor="password">Password</FieldLabel>
-                <div className="relative">
-                  <Input id="password" type="password" className="pr-14" />
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    aria-label="Show password"
-                    className="absolute top-1 right-1"
-                  >
-                    <Eye />
-                  </Button>
-                </div>
-              </Field>
-              <Field>
-                <FieldLabel htmlFor="broken">Invalid field</FieldLabel>
-                <Input id="broken" aria-invalid defaultValue="not-an-email" />
-                <FieldError errors={[{ message: 'Enter a valid email.' }]} />
-              </Field>
+              <Controller
+                name="email"
+                control={form.control}
+                render={({ field, fieldState }) => (
+                  <Field data-invalid={fieldState.invalid}>
+                    <FieldLabel htmlFor="email">Email</FieldLabel>
+                    <Input
+                      {...field}
+                      id="email"
+                      type="email"
+                      inputMode="email"
+                      autoComplete="username"
+                      autoCapitalize="none"
+                      spellCheck={false}
+                      placeholder="you@example.com"
+                      aria-invalid={fieldState.invalid}
+                    />
+                    {fieldState.invalid && (
+                      <FieldError errors={[fieldState.error]} />
+                    )}
+                  </Field>
+                )}
+              />
+              <Controller
+                name="password"
+                control={form.control}
+                render={({ field, fieldState }) => (
+                  <Field data-invalid={fieldState.invalid}>
+                    <FieldLabel htmlFor="password">Password</FieldLabel>
+                    <div className="relative">
+                      <Input
+                        {...field}
+                        id="password"
+                        type={showPassword ? 'text' : 'password'}
+                        autoComplete="current-password"
+                        aria-invalid={fieldState.invalid}
+                        className="pr-14"
+                      />
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        aria-label={
+                          showPassword ? 'Hide password' : 'Show password'
+                        }
+                        aria-pressed={showPassword}
+                        onClick={() => setShowPassword((shown) => !shown)}
+                        className="absolute top-1 right-1"
+                      >
+                        {showPassword ? <EyeOff /> : <Eye />}
+                      </Button>
+                    </div>
+                    {fieldState.invalid && (
+                      <FieldError errors={[fieldState.error]} />
+                    )}
+                  </Field>
+                )}
+              />
             </FieldGroup>
-            <Alert>
-              <CircleAlert />
-              Invalid email or password.
-            </Alert>
-            <Button>Sign in</Button>
-          </Card>
-        </section>
+            {rootError && (
+              <Alert>
+                <CircleAlert />
+                {rootErrorMessages[rootError.type ?? 'unknown'] ??
+                  rootErrorMessages.unknown}
+              </Alert>
+            )}
+            <Button
+              type="submit"
+              disabled={form.formState.isSubmitting}
+              className="mt-2 w-full"
+            >
+              Sign in
+            </Button>
+          </form>
+        </Card>
+
+        <p className="text-center text-sm text-muted-foreground">
+          No sign-up: accounts are created by the admin.
+        </p>
       </main>
     </Container>
   );
