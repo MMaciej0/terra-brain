@@ -3,40 +3,38 @@ import type { Mock, Mocked } from 'vitest';
 import type { Server, Socket } from 'socket.io';
 import { Subject } from 'rxjs';
 import type { ClimateReading } from '@terra-brain/contracts';
-import { WsAuthenticator } from '@nestjs/authentication';
+import { SocketAuthService } from '../auth/socket-auth.service.js';
 import { ClimateGateway } from './climate.gateway.js';
 import { ClimateService } from './climate.service.js';
 
 describe('ClimateGateway', () => {
   let gateway: ClimateGateway;
   let clientEmit: Mock;
-  let clientJoin: Mock;
   let socket: Socket;
   let reading$: Subject<ClimateReading | null>;
   let serverEmit: Mock;
   let serverTo: Mock;
   let server: Server;
   let climateService: Mocked<Pick<ClimateService, 'getReading' | 'reading$'>>;
-  let wsAuthenticator: Mocked<Pick<WsAuthenticator, 'authenticateConnection'>>;
+  let socketAuth: Mocked<Pick<SocketAuthService, 'joinSignedIn'>>;
 
   const reading: ClimateReading = { temperature: 23.1, humidity: 50.8 };
 
   beforeEach(async () => {
     clientEmit = vi.fn();
-    clientJoin = vi.fn();
     serverEmit = vi.fn();
     serverTo = vi.fn().mockReturnValue({ emit: serverEmit });
-    socket = { emit: clientEmit, join: clientJoin } as unknown as Socket;
+    socket = { emit: clientEmit } as unknown as Socket;
     server = { to: serverTo } as unknown as Server;
     reading$ = new Subject();
     climateService = { getReading: vi.fn(), reading$ };
-    wsAuthenticator = { authenticateConnection: vi.fn() };
+    socketAuth = { joinSignedIn: vi.fn() };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         ClimateGateway,
         { provide: ClimateService, useValue: climateService },
-        { provide: WsAuthenticator, useValue: wsAuthenticator },
+        { provide: SocketAuthService, useValue: socketAuth },
       ],
     }).compile();
 
@@ -46,37 +44,25 @@ describe('ClimateGateway', () => {
   describe('handleConnection', () => {
     it('sends nothing to a page that is not signed in', async () => {
       climateService.getReading.mockReturnValue(reading);
-      wsAuthenticator.authenticateConnection.mockResolvedValue(null);
+      socketAuth.joinSignedIn.mockResolvedValue(false);
 
       await gateway.handleConnection(socket);
 
       expect(clientEmit).not.toHaveBeenCalled();
-      expect(clientJoin).not.toHaveBeenCalled();
     });
 
-    it('lets a signed-in page join and sends it the current reading', async () => {
+    it('sends a signed-in page the current reading', async () => {
       climateService.getReading.mockReturnValue(reading);
-      wsAuthenticator.authenticateConnection.mockResolvedValue({
-        user: {},
-        session: { id: 'session-1' },
-      });
+      socketAuth.joinSignedIn.mockResolvedValue(true);
 
       await gateway.handleConnection(socket);
-
-      expect(clientJoin).toHaveBeenCalledWith([
-        'signed-in',
-        'session:session-1',
-      ]);
       expect(clientEmit).toHaveBeenCalledWith('climate', { reading });
       expect(clientEmit).toHaveBeenCalledTimes(1);
     });
 
     it('sends a null reading when there is none yet', async () => {
       climateService.getReading.mockReturnValue(null);
-      wsAuthenticator.authenticateConnection.mockResolvedValue({
-        user: {},
-        session: { id: 'session-1' },
-      });
+      socketAuth.joinSignedIn.mockResolvedValue(true);
 
       await gateway.handleConnection(socket);
 

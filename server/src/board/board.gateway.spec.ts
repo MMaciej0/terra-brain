@@ -5,39 +5,36 @@ import type { Mock, Mocked } from 'vitest';
 import type { Server, Socket } from 'socket.io';
 import { Subject } from 'rxjs';
 import type { ReportedBoardStatus } from '@terra-brain/contracts';
-import { WsAuthenticator } from '@nestjs/authentication';
+import { SocketAuthService } from '../auth/socket-auth.service.js';
 
 describe('BoardGateway', () => {
   let gateway: BoardGateway;
   let clientEmit: Mock;
-  let clientJoin: Mock;
   let socket: Socket;
   let status$: Subject<ReportedBoardStatus>;
   let serverEmit: Mock;
   let serverTo: Mock;
   let server: Server;
   let boardService: Mocked<Pick<BoardService, 'getStatus' | 'status$'>>;
-  let wsAuthenticator: Mocked<Pick<WsAuthenticator, 'authenticateConnection'>>;
+  let socketAuth: Mocked<Pick<SocketAuthService, 'joinSignedIn'>>;
 
   beforeEach(async () => {
     clientEmit = vi.fn();
-    clientJoin = vi.fn();
     serverEmit = vi.fn();
     serverTo = vi.fn().mockReturnValue({ emit: serverEmit });
     socket = {
       emit: clientEmit,
-      join: clientJoin,
     } as unknown as Socket;
     server = { to: serverTo } as unknown as Server;
     status$ = new Subject();
     boardService = { getStatus: vi.fn(), status$ };
-    wsAuthenticator = { authenticateConnection: vi.fn() };
+    socketAuth = { joinSignedIn: vi.fn() };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         BoardGateway,
         { provide: BoardService, useValue: boardService },
-        { provide: WsAuthenticator, useValue: wsAuthenticator },
+        { provide: SocketAuthService, useValue: socketAuth },
       ],
     }).compile();
 
@@ -47,27 +44,18 @@ describe('BoardGateway', () => {
   describe('handleConnection', () => {
     it('sends nothing to a page that is not signed in', async () => {
       boardService.getStatus.mockReturnValue('online');
-      wsAuthenticator.authenticateConnection.mockResolvedValue(null);
+      socketAuth.joinSignedIn.mockResolvedValue(false);
 
       await gateway.handleConnection(socket);
 
       expect(clientEmit).not.toHaveBeenCalled();
-      expect(clientJoin).not.toHaveBeenCalled();
     });
 
-    it('lets a signed-in page join and sends it the current board status', async () => {
+    it('sends a signed-in page the current board status', async () => {
       boardService.getStatus.mockReturnValue('online');
-      wsAuthenticator.authenticateConnection.mockResolvedValue({
-        user: {},
-        session: { id: 'session-1' },
-      });
+      socketAuth.joinSignedIn.mockResolvedValue(true);
 
       await gateway.handleConnection(socket);
-
-      expect(clientJoin).toHaveBeenCalledWith([
-        'signed-in',
-        'session:session-1',
-      ]);
       expect(clientEmit).toHaveBeenCalledWith('board', { state: 'online' });
       expect(clientEmit).toHaveBeenCalledTimes(1);
     });

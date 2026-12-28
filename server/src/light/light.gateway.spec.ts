@@ -5,12 +5,11 @@ import type { Mock, Mocked } from 'vitest';
 import type { Server, Socket } from 'socket.io';
 import { Subject } from 'rxjs';
 import type { ReportedLightState } from '@terra-brain/contracts';
-import { WsAuthenticator } from '@nestjs/authentication';
+import { SocketAuthService } from '../auth/socket-auth.service.js';
 
 describe('LightGateway', () => {
   let gateway: LightGateway;
   let clientEmit: Mock;
-  let clientJoin: Mock;
   let socket: Socket;
   let state$: Subject<ReportedLightState>;
   let serverEmit: Mock;
@@ -19,27 +18,25 @@ describe('LightGateway', () => {
   let lightService: Mocked<
     Pick<LightService, 'getState' | 'state$' | 'sendCommand'>
   >;
-  let wsAuthenticator: Mocked<Pick<WsAuthenticator, 'authenticateConnection'>>;
+  let socketAuth: Mocked<Pick<SocketAuthService, 'joinSignedIn'>>;
 
   beforeEach(async () => {
     clientEmit = vi.fn();
-    clientJoin = vi.fn();
     serverEmit = vi.fn();
     serverTo = vi.fn().mockReturnValue({ emit: serverEmit });
     socket = {
       emit: clientEmit,
-      join: clientJoin,
     } as unknown as Socket;
     server = { to: serverTo } as unknown as Server;
     state$ = new Subject();
     lightService = { getState: vi.fn(), state$, sendCommand: vi.fn() };
-    wsAuthenticator = { authenticateConnection: vi.fn() };
+    socketAuth = { joinSignedIn: vi.fn() };
 
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         LightGateway,
         { provide: LightService, useValue: lightService },
-        { provide: WsAuthenticator, useValue: wsAuthenticator },
+        { provide: SocketAuthService, useValue: socketAuth },
       ],
     }).compile();
 
@@ -49,27 +46,17 @@ describe('LightGateway', () => {
   describe('handleConnection', () => {
     it('sends nothing to a page that is not signed in', async () => {
       lightService.getState.mockReturnValue('on');
-      wsAuthenticator.authenticateConnection.mockResolvedValue(null);
+      socketAuth.joinSignedIn.mockResolvedValue(false);
 
       await gateway.handleConnection(socket);
-
-      expect(clientJoin).not.toHaveBeenCalled();
       expect(clientEmit).not.toHaveBeenCalled();
     });
 
-    it('lets a signed-in page join and sends it the current light state', async () => {
+    it('sends a signed-in page the current light state', async () => {
       lightService.getState.mockReturnValue('on');
-      wsAuthenticator.authenticateConnection.mockResolvedValue({
-        user: {},
-        session: { id: 'session-1' },
-      });
+      socketAuth.joinSignedIn.mockResolvedValue(true);
 
       await gateway.handleConnection(socket);
-
-      expect(clientJoin).toHaveBeenCalledWith([
-        'signed-in',
-        'session:session-1',
-      ]);
       expect(clientEmit).toHaveBeenCalledWith('light', { state: 'on' });
       expect(clientEmit).toHaveBeenCalledTimes(1);
     });

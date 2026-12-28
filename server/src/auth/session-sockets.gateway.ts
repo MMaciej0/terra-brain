@@ -1,6 +1,7 @@
 import { AuthenticationEvents } from '@nestjs/authentication';
 import { OnGatewayInit, WebSocketGateway } from '@nestjs/websockets';
 import type { Server } from 'socket.io';
+import { sessionRoom } from './socket-auth.service.js';
 
 /**
  * Guards check only messages coming in, so a signed-out socket would keep
@@ -16,7 +17,7 @@ export class SessionSocketsGateway implements OnGatewayInit {
         return;
       }
 
-      server.in(`session:${event.sessionId}`).disconnectSockets(true);
+      server.in(sessionRoom(event.sessionId)).disconnectSockets(true);
     });
   }
 }

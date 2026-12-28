@@ -13,24 +13,22 @@ import {
   type ReportedLightStateMessage,
 } from '@terra-brain/contracts';
 import { z } from 'zod';
-import { type SessionRecord, WsAuthenticator } from '@nestjs/authentication';
+import {
+  SIGNED_IN_ROOM,
+  SocketAuthService,
+} from '../auth/socket-auth.service.js';
 
 @WebSocketGateway()
 export class LightGateway implements OnGatewayConnection, OnGatewayInit {
   constructor(
     private readonly lightService: LightService,
-    private readonly wsAuthenticator: WsAuthenticator,
+    private readonly socketAuth: SocketAuthService,
   ) {}
 
   async handleConnection(client: Socket): Promise<void> {
-    const auth = await this.wsAuthenticator.authenticateConnection(client);
-
-    if (!auth) {
+    if (!(await this.socketAuth.joinSignedIn(client))) {
       return;
     }
-
-    const sessionId = (auth.session as SessionRecord).id;
-    await client.join(['signed-in', `session:${sessionId}`]);
 
     const payload: ReportedLightStateMessage = {
       state: this.lightService.getState(),
@@ -41,7 +39,7 @@ export class LightGateway implements OnGatewayConnection, OnGatewayInit {
   afterInit(server: Server): void {
     this.lightService.state$.subscribe((state) => {
       const payload: ReportedLightStateMessage = { state };
-      server.to('signed-in').emit('light', payload);
+      server.to(SIGNED_IN_ROOM).emit('light', payload);
     });
   }
 
