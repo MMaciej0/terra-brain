@@ -1,6 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router';
 
-import { ProtectedLayout } from '@/features/auth/protected-layout';
+import { ProtectedLayout } from '@/features/auth/components/protected-layout';
 import { DashboardPage } from '@/pages/dashboard-page';
 import { LoginPage } from '@/pages/login-page';
 

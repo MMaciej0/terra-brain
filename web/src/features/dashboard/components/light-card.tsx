@@ -3,7 +3,7 @@ import { cva } from 'class-variance-authority';
 import type { LightState, ReportedLightState } from '@terra-brain/contracts';
 
 import { Card } from '@/components/ui/card';
-import type { CommandError } from '@/features/dashboard/use-terrarium';
+import type { CommandError } from '@/features/dashboard/hooks/use-terrarium';
 import { cn } from '@/lib/utils';
 
 const titles: Record<ReportedLightState, string> = {

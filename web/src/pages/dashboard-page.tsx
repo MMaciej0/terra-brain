@@ -4,11 +4,14 @@ import { Container } from '@/components/container';
 import { Logo } from '@/components/logo';
 import { Alert } from '@/components/ui/alert';
 import { useAuth } from '@/features/auth/auth-context';
-import { SignOutButton } from '@/features/auth/sign-out-button';
-import { BoardCard } from '@/features/dashboard/board-card';
-import { Greeting } from '@/features/dashboard/greeting';
-import { LightCard, type LightLock } from '@/features/dashboard/light-card';
-import { useTerrarium } from '@/features/dashboard/use-terrarium';
+import { SignOutButton } from '@/features/auth/components/sign-out-button';
+import { BoardCard } from '@/features/dashboard/components/board-card';
+import { Greeting } from '@/features/dashboard/components/greeting';
+import {
+  LightCard,
+  type LightLock,
+} from '@/features/dashboard/components/light-card';
+import { useTerrarium } from '@/features/dashboard/hooks/use-terrarium';
 
 export function DashboardPage() {
   const { user } = useAuth();
