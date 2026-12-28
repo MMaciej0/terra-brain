@@ -10,6 +10,7 @@ import {
 } from '@terra-brain/contracts';
 
 import { Container } from '@/components/container';
+import { LanguageSwitch } from '@/components/language-switch';
 import { useAuth } from '@/features/auth/auth-context';
 import { Logo } from '@/components/logo';
 import { Alert } from '@/components/ui/alert';
@@ -152,6 +153,10 @@ export function LoginPage() {
         <p className="text-center text-sm text-muted-foreground">
           No sign-up: accounts are created by the admin.
         </p>
+
+        <footer className="flex justify-center">
+          <LanguageSwitch />
+        </footer>
       </main>
     </Container>
   );

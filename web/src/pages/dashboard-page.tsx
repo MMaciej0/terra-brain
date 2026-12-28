@@ -1,6 +1,7 @@
 import { WifiOff } from 'lucide-react';
 
 import { Container } from '@/components/container';
+import { LanguageSwitch } from '@/components/language-switch';
 import { Logo } from '@/components/logo';
 import { Alert } from '@/components/ui/alert';
 import { useAuth } from '@/features/auth/auth-context';
@@ -61,6 +62,10 @@ export function DashboardPage() {
             onSet={switchLight}
           />
         </div>
+
+        <footer className="mt-auto flex justify-center pt-4">
+          <LanguageSwitch />
+        </footer>
       </main>
     </Container>
   );
