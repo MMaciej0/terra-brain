@@ -80,11 +80,16 @@ async def read_sht30():
 async def publish_forever(client):
     """Reads the probe and publishes the reading every INTERVAL_S. Runs forever."""
     while True:
+        # Offline, publish would wait for the broker and then send this reading late,
+        # and the server would take it as fresh. Checking every second instead also
+        # sends a fresh reading right after a (re)connection.
+        if not client.isconnected():
+            await asyncio.sleep(1)
+            continue
+
         try:
             temperature, humidity = await read_sht30()
             payload = json.dumps({"temperature": temperature, "humidity": humidity})
-            # TODO: while MQTT is down, publish waits for the connection and then sends this
-            # older reading, which the server takes as fresh. Skip readings while offline.
             await client.publish(TOPIC, payload, retain=False, qos=0)
         # OSError: the probe doesn't answer. ValueError: the reading got corrupted (CRC).
         # Caught so one bad reading skips a minute instead of restarting the board.
