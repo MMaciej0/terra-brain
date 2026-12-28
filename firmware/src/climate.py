@@ -1,4 +1,5 @@
 import asyncio
+import json
 
 from machine import I2C, Pin
 
@@ -8,6 +9,9 @@ SCL_PIN = 21
 ADDRESS = 0x44
 # Single shot, high repeatability, no clock stretching (SHT30 datasheet, table 9).
 MEASURE = b"\x24\x00"
+
+TOPIC = "terra/climate/top"
+INTERVAL_S = 60
 
 _i2c = I2C(0, sda=Pin(SDA_PIN), scl=Pin(SCL_PIN), freq=100_000)
 # Reused for every reading, so a reading doesn't create a new bytes object.
@@ -71,3 +75,20 @@ async def read_sht30():
     humidity = 100 * raw_humidity / 65535
 
     return round(temperature, 1), round(humidity, 1)
+
+
+async def publish_forever(client):
+    """Reads the probe and publishes the reading every INTERVAL_S. Runs forever."""
+    while True:
+        try:
+            temperature, humidity = await read_sht30()
+            payload = json.dumps({"temperature": temperature, "humidity": humidity})
+            # TODO: while MQTT is down, publish waits for the connection and then sends this
+            # older reading, which the server takes as fresh. Skip readings while offline.
+            await client.publish(TOPIC, payload, retain=False, qos=0)
+        # OSError: the probe doesn't answer. ValueError: the reading got corrupted (CRC).
+        # Caught so one bad reading skips a minute instead of restarting the board.
+        except (OSError, ValueError) as error:
+            print("Climate reading failed:", error)
+
+        await asyncio.sleep(INTERVAL_S)

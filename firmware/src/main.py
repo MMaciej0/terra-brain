@@ -3,6 +3,7 @@ import asyncio
 import network
 import webrepl
 
+import climate
 import connection
 import credentials
 import exception_handler
@@ -27,7 +28,7 @@ async def main():
     wifi_status_signal = asyncio.create_task(status_led.signal_wifi_status(wlan))
     asyncio.create_task(mqtt.on_connect(client))
     asyncio.create_task(mqtt.handle_messages(client))
-    asyncio.create_task(mqtt.publish_climate(client))
+    asyncio.create_task(climate.publish_forever(client))
 
     await connection.connect(client, wlan)
     await wifi_status_signal  # never finishes, keeps the program running
