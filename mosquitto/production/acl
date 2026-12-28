@@ -4,9 +4,11 @@ user board
 topic write terra/light/state
 # Also covers its last will: the broker publishes it with the board's permissions.
 topic write terra/status
+topic write terra/climate/top
 topic read terra/light/set
 
 user server
 topic write terra/light/set
 topic read terra/light/state
 topic read terra/status
+topic read terra/climate/top

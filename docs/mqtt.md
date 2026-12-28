@@ -11,6 +11,8 @@ How the server and the board talk. The reasons are in [ADR-0001](decisions/0001-
 
 Light and status messages are JSON objects with a `state` key, sent with QoS 1. Climate readings are sent with QoS 0 and not retained: a lost or old reading isn't worth keeping, the next one comes a minute later. When the probe can't be read, the board skips that reading. More keys may be added later; readers must ignore keys they don't know.
 
+**A new topic also needs a line for each side in `mosquitto/production/acl`.** The production broker denies every topic not listed there, and it drops a denied QoS 0 message without telling the sender, so the board looks fine while nothing arrives. The local broker has no ACL, so this only shows up after a deploy.
+
 - **Retained** means the broker keeps the last message. After a power cut the light starts off, then the board reconnects and follows the last command.
 - `set` is what the light **should** be, `state` is what the relay **really** is. A command is done only when the board confirms it on `state`.
 - The board reports its state after every valid command and after every connection. The same state can arrive more than once, so the server must not treat a message as a change.
