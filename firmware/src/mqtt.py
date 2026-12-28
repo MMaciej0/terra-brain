@@ -8,8 +8,6 @@ import climate
 import credentials
 import light
 
-LIGHT_SET_TOPIC = "terra/light/set"
-LIGHT_STATE_TOPIC = "terra/light/state"
 STATUS_TOPIC = "terra/status"
 CLIMATE_TOPIC_TOP = "terra/climate/top"
 CLIMATE_INTERVAL_S = 60
@@ -35,47 +33,16 @@ if credentials.MQTT_TLS:
     config["password"] = credentials.MQTT_PASSWORD
 
 
+# The feature that handles each topic the board subscribes to.
+_handlers = {light.SET_TOPIC: light.handle_command}
+
+
 async def handle_messages(client):
-    """Switch the light when a command arrives. Runs forever."""
+    """Hands each incoming message to the feature that owns its topic. Runs forever."""
     async for topic, msg, retained in client.queue:
-        topic = topic.decode()
-
-        if topic != LIGHT_SET_TOPIC:
-            continue
-
-        # A command counts only when it is sent. A retained one is old, and the broker
-        # re-sends it on every reconnect, which would switch the light again.
-        if retained:
-            print("Ignored a retained command:", msg)
-            continue
-
-        try:
-            data = json.loads(msg)
-        except ValueError:
-            print("Not valid JSON:", msg)
-            continue
-
-        if not isinstance(data, dict):
-            print("Data need to be valid key value pair JSON")
-            continue
-
-        state = data.get("state")
-
-        if state == "on":
-            light.on()
-            await publish_light_state(client)
-        elif state == "off":
-            light.off()
-            await publish_light_state(client)
-        else:
-            print(f"Unknown light command: {state}")
-
-
-async def publish_light_state(client):
-    state = "on" if light.is_on() else "off"
-    await client.publish(
-        LIGHT_STATE_TOPIC, json.dumps({"state": state}), retain=True, qos=1
-    )
+        handler = _handlers.get(topic.decode())
+        if handler:
+            await handler(client, msg, retained)
 
 
 async def publish_climate(client):
@@ -96,11 +63,16 @@ async def publish_climate(client):
 
 
 async def on_connect(client):
+    """After every connection: subscribe, then report the light state and online. Runs forever."""
     while True:
         await client.up.wait()
         client.up.clear()
-        await client.subscribe(LIGHT_SET_TOPIC, 1)
-        await publish_light_state(client)
+
+        for topic in _handlers:
+            await client.subscribe(topic, 1)
+
+        # State first, so it's already fresh when the server sees online (docs/mqtt.md).
+        await light.publish_state(client)
         await client.publish(
             STATUS_TOPIC, json.dumps({"state": "online"}), retain=True, qos=1
         )
