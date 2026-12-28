@@ -38,8 +38,9 @@
       "idle": "The board confirms each change in a moment."
     },
     "lock": {
-      "connection": "Controls are paused until the server connection is back.",
-      "board": "The board is offline. Controls are paused until it’s back."
+      "waiting": "Waiting for the board to report in.",
+      "lost": "Controls are paused until the server connection is back.",
+      "board-offline": "The board is offline. Controls are paused until it’s back."
     },
     "error": {
       "rejected": "The server didn’t accept the command. Try again.",

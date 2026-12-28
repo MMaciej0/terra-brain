@@ -8,25 +8,17 @@ import { useAuth } from '@/features/auth/auth-context';
 import { AccountMenu } from '@/features/auth/components/account-menu';
 import { BoardCard } from '@/features/dashboard/components/board-card';
 import { Greeting } from '@/features/dashboard/components/greeting';
-import {
-  LightCard,
-  type LightLock,
-} from '@/features/dashboard/components/light-card';
-import { useTerrarium } from '@/features/dashboard/hooks/use-terrarium';
+import { LightCard } from '@/features/dashboard/components/light-card';
+import { useBoard } from '@/features/dashboard/hooks/use-board';
+import { useLight } from '@/features/dashboard/hooks/use-light';
+import { useLiveStatus } from '@/features/dashboard/hooks/use-live-status';
 
 export function DashboardPage() {
   const { t } = useTranslation('dashboard');
   const { user } = useAuth();
-  const { connection, board, light, pending, commandError, switchLight } =
-    useTerrarium();
-
-  // 'unknown' locks too: right after a reconnect the board's status hasn't arrived yet.
-  const lockedBy: LightLock | null =
-    connection !== 'connected'
-      ? 'connection'
-      : board !== 'online'
-        ? 'board'
-        : null;
+  const board = useBoard();
+  const live = useLiveStatus(board);
+  const light = useLight();
 
   return (
     <Container asChild>
@@ -43,7 +35,7 @@ export function DashboardPage() {
 
         <Greeting name={user?.name ?? null} />
 
-        {connection === 'lost' && (
+        {live === 'lost' && (
           <Alert variant="warning">
             <WifiOff />
             {t('connectionLost')}
@@ -56,11 +48,11 @@ export function DashboardPage() {
             <BoardCard status={board} />
           </div>
           <LightCard
-            state={light}
-            pending={pending}
-            lockedBy={lockedBy}
-            error={commandError}
-            onSet={switchLight}
+            state={light.state}
+            pending={light.pending}
+            live={live}
+            error={light.error}
+            onSet={light.switchLight}
           />
         </div>
       </main>

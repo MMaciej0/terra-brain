@@ -1,22 +1,18 @@
-import { useEffect, useReducer, useRef, useState } from 'react';
-import { io, type Socket } from 'socket.io-client';
+import { useEffect, useReducer, useRef } from 'react';
 import {
   commandAckSchema,
-  reportedBoardStatusMessageSchema,
   reportedLightStateMessageSchema,
   type LightState,
-  type ReportedBoardStatus,
   type ReportedLightState,
 } from '@terra-brain/contracts';
+
+import { useSocket } from '@/features/realtime/socket-context';
 
 const ACK_TIMEOUT_MS = 5_000;
 // How long the board gets to switch the relay and report back over MQTT.
 const CONFIRM_TIMEOUT_MS = 10_000;
 
 export type CommandError = 'rejected' | 'no_response';
-
-/** 'connecting' only before the first connection, so the page doesn't flash a warning. */
-export type Connection = 'connecting' | 'connected' | 'lost';
 
 type Light = {
   state: ReportedLightState;
@@ -53,46 +49,31 @@ function lightReducer(light: Light, action: LightAction): Light {
   }
 }
 
-export function useTerrarium() {
-  const [connection, setConnection] = useState<Connection>('connecting');
-  const [board, setBoard] = useState<ReportedBoardStatus>('unknown');
+export function useLight() {
+  const { socket } = useSocket();
   const [light, dispatch] = useReducer(lightReducer, initialLight);
-  const socketRef = useRef<Socket | null>(null);
   const confirmTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   useEffect(() => {
-    const socket = io();
-    socketRef.current = socket;
-
-    socket.on('connect', () => setConnection('connected'));
-    // Fires when the server can't be reached at all, e.g. it's down when the page opens.
-    socket.on('connect_error', () => setConnection('lost'));
-    socket.on('disconnect', () => {
-      setConnection('lost');
-      setBoard('unknown');
-      dispatch({ type: 'disconnected' });
-    });
-
-    socket.on('light', (message: unknown) => {
+    const onLight = (message: unknown) => {
       const parsed = reportedLightStateMessageSchema.safeParse(message);
       if (parsed.success)
         dispatch({ type: 'reported', state: parsed.data.state });
-    });
-    socket.on('board', (message: unknown) => {
-      const parsed = reportedBoardStatusMessageSchema.safeParse(message);
-      if (parsed.success) setBoard(parsed.data.state);
-    });
+    };
+    const onDisconnect = () => dispatch({ type: 'disconnected' });
+
+    socket.on('light', onLight);
+    socket.on('disconnect', onDisconnect);
 
     return () => {
       clearTimeout(confirmTimerRef.current);
-      socket.disconnect();
-      socketRef.current = null;
+      socket.off('light', onLight);
+      socket.off('disconnect', onDisconnect);
     };
-  }, []);
+  }, [socket]);
 
   const switchLight = async (target: LightState) => {
-    const socket = socketRef.current;
-    if (!socket?.connected) return;
+    if (!socket.connected) return;
 
     clearTimeout(confirmTimerRef.current);
     dispatch({ type: 'sent', target });
@@ -119,11 +100,9 @@ export function useTerrarium() {
   };
 
   return {
-    connection,
-    board,
-    light: light.state,
+    state: light.state,
     pending: light.pending,
-    commandError: light.error,
+    error: light.error,
     switchLight,
   };
 }

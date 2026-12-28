@@ -4,7 +4,8 @@ import { useTranslation } from 'react-i18next';
 import type { LightState, ReportedLightState } from '@terra-brain/contracts';
 
 import { Card } from '@/components/ui/card';
-import type { CommandError } from '@/features/dashboard/hooks/use-terrarium';
+import type { CommandError } from '@/features/dashboard/hooks/use-light';
+import type { LiveStatus } from '@/features/dashboard/hooks/use-live-status';
 import { cn } from '@/lib/utils';
 
 const iconBoxVariants = cva(
@@ -20,14 +21,11 @@ const iconBoxVariants = cva(
   },
 );
 
-/** Why both tiles are locked: no socket to the server, or the board isn't online. */
-export type LightLock = 'connection' | 'board';
-
 type LightCardProps = {
   state: ReportedLightState;
   /** The state asked for and not yet confirmed by the board. */
   pending: LightState | null;
-  lockedBy: LightLock | null;
+  live: LiveStatus;
   error: CommandError | null;
   onSet: (state: LightState) => void;
 };
@@ -35,18 +33,18 @@ type LightCardProps = {
 export function LightCard({
   state,
   pending,
-  lockedBy,
+  live,
   error,
   onSet,
 }: LightCardProps) {
   const { t } = useTranslation('dashboard');
-  const locked = lockedBy !== null || pending !== null;
-  const showError = pending === null && lockedBy === null && error !== null;
+  const locked = live !== 'live' || pending !== null;
+  const showError = pending === null && live === 'live' && error !== null;
   const hint =
     pending !== null
       ? t('light.hint.pending')
-      : lockedBy !== null
-        ? t(`light.lock.${lockedBy}`)
+      : live !== 'live'
+        ? t(`light.lock.${live}`)
         : error !== null
           ? t(`light.error.${error}`)
           : t('light.hint.idle');

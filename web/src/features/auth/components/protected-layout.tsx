@@ -1,6 +1,7 @@
 import { Navigate, Outlet } from 'react-router';
 
 import { useAuth } from '@/features/auth/auth-context';
+import { SocketProvider } from '@/features/realtime/socket-provider';
 
 export const ProtectedLayout = () => {
   const { user, isLoading } = useAuth();
@@ -13,5 +14,9 @@ export const ProtectedLayout = () => {
     return <Navigate to="/login" replace />;
   }
 
-  return <Outlet />;
+  return (
+    <SocketProvider>
+      <Outlet />
+    </SocketProvider>
+  );
 };

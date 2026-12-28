@@ -38,8 +38,9 @@
       "idle": "Sterownik potwierdza każdą zmianę po chwili."
     },
     "lock": {
-      "connection": "Sterowanie wstrzymane do powrotu połączenia z serwerem.",
-      "board": "Sterownik jest offline. Sterowanie wstrzymane do jego powrotu."
+      "waiting": "Czekam, aż sterownik się zgłosi.",
+      "lost": "Sterowanie wstrzymane do powrotu połączenia z serwerem.",
+      "board-offline": "Sterownik jest offline. Sterowanie wstrzymane do jego powrotu."
     },
     "error": {
       "rejected": "Serwer nie przyjął polecenia. Spróbuj ponownie.",
