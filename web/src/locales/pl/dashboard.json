@@ -1,0 +1,49 @@
+{
+  "greeting": {
+    "named": "Cześć, {{name}}",
+    "anonymous": "Cześć",
+    "subtitle": "Terrarium gekona orzęsionego"
+  },
+  "connectionLost": "Utracono połączenie z serwerem. Łączę ponownie…",
+  "board": {
+    "label": "Sterownik",
+    "status": {
+      "online": {
+        "chip": "Online",
+        "detail": "Połączony i gotowy na polecenia."
+      },
+      "offline": {
+        "chip": "Offline",
+        "detail": "Brak kontaktu ze sterownikiem. Sprawdź zasilanie i Wi-Fi."
+      },
+      "unknown": {
+        "chip": "Nieznany",
+        "detail": "Czekam, aż sterownik się zgłosi."
+      }
+    }
+  },
+  "light": {
+    "label": "Światło",
+    "title": {
+      "on": "Światło włączone",
+      "off": "Światło wyłączone",
+      "unknown": "Stan nieznany"
+    },
+    "turnOn": "Włącz",
+    "turnOff": "Wyłącz",
+    "switching": "Przełączam…",
+    "current": "Aktualnie",
+    "hint": {
+      "pending": "Czekam na potwierdzenie ze sterownika.",
+      "idle": "Sterownik potwierdza każdą zmianę po chwili."
+    },
+    "lock": {
+      "connection": "Sterowanie wstrzymane do powrotu połączenia z serwerem.",
+      "board": "Sterownik jest offline. Sterowanie wstrzymane do jego powrotu."
+    },
+    "error": {
+      "rejected": "Serwer nie przyjął polecenia. Spróbuj ponownie.",
+      "no_response": "Sterownik nie potwierdził zmiany. Sprawdź, czy ma zasilanie."
+    }
+  }
+}

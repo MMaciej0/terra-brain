@@ -1,0 +1,49 @@
+{
+  "greeting": {
+    "named": "Hi, {{name}}",
+    "anonymous": "Hi there",
+    "subtitle": "Crested gecko terrarium"
+  },
+  "connectionLost": "Lost the connection to the server. Reconnecting…",
+  "board": {
+    "label": "Board",
+    "status": {
+      "online": {
+        "chip": "Online",
+        "detail": "Connected and ready for commands."
+      },
+      "offline": {
+        "chip": "Offline",
+        "detail": "Can’t reach the board. Check its power and Wi-Fi."
+      },
+      "unknown": {
+        "chip": "Unknown",
+        "detail": "Waiting for the board to report in."
+      }
+    }
+  },
+  "light": {
+    "label": "Light",
+    "title": {
+      "on": "Light is on",
+      "off": "Light is off",
+      "unknown": "State unknown"
+    },
+    "turnOn": "Turn on",
+    "turnOff": "Turn off",
+    "switching": "Switching…",
+    "current": "Current",
+    "hint": {
+      "pending": "Waiting for the board to confirm.",
+      "idle": "The board confirms each change in a moment."
+    },
+    "lock": {
+      "connection": "Controls are paused until the server connection is back.",
+      "board": "The board is offline. Controls are paused until it’s back."
+    },
+    "error": {
+      "rejected": "The server didn’t accept the command. Try again.",
+      "no_response": "The board didn’t confirm the change. Check that it’s powered."
+    }
+  }
+}

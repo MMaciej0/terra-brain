@@ -1,23 +1,9 @@
 import { Cpu } from 'lucide-react';
 import { cva } from 'class-variance-authority';
+import { useTranslation } from 'react-i18next';
 import type { ReportedBoardStatus } from '@terra-brain/contracts';
 
 import { Card } from '@/components/ui/card';
-
-const texts: Record<ReportedBoardStatus, { chip: string; detail: string }> = {
-  online: {
-    chip: 'Online',
-    detail: 'Connected and ready for commands.',
-  },
-  offline: {
-    chip: 'Offline',
-    detail: 'Can’t reach the board. Check its power and Wi-Fi.',
-  },
-  unknown: {
-    chip: 'Unknown',
-    detail: 'Waiting for the board to report in.',
-  },
-};
 
 const iconBoxVariants = cva(
   'flex size-13 shrink-0 items-center justify-center rounded-lg [&_svg]:size-6.5',
@@ -46,6 +32,8 @@ const chipVariants = cva(
 );
 
 export function BoardCard({ status }: { status: ReportedBoardStatus }) {
+  const { t } = useTranslation('dashboard');
+
   return (
     <Card className="gap-3 p-4.5">
       <div className="flex items-center gap-3">
@@ -53,15 +41,17 @@ export function BoardCard({ status }: { status: ReportedBoardStatus }) {
           <Cpu />
         </div>
         <div className="min-w-0">
-          <div className="text-sm text-muted-foreground">Board</div>
+          <div className="text-sm text-muted-foreground">
+            {t('board.label')}
+          </div>
           <span className={chipVariants({ status })}>
             <span aria-hidden className="size-2 rounded-full bg-current" />
-            {texts[status].chip}
+            {t(`board.status.${status}.chip`)}
           </span>
         </div>
       </div>
       <p className="text-[15px] leading-[21px] text-muted-foreground">
-        {texts[status].detail}
+        {t(`board.status.${status}.detail`)}
       </p>
     </Card>
   );

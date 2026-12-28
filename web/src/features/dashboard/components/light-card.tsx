@@ -1,16 +1,11 @@
 import { Lightbulb, Moon, Sun } from 'lucide-react';
 import { cva } from 'class-variance-authority';
+import { useTranslation } from 'react-i18next';
 import type { LightState, ReportedLightState } from '@terra-brain/contracts';
 
 import { Card } from '@/components/ui/card';
 import type { CommandError } from '@/features/dashboard/hooks/use-terrarium';
 import { cn } from '@/lib/utils';
-
-const titles: Record<ReportedLightState, string> = {
-  on: 'Light is on',
-  off: 'Light is off',
-  unknown: 'State unknown',
-};
 
 const iconBoxVariants = cva(
   'flex size-13 shrink-0 items-center justify-center rounded-lg [&_svg]:size-6.5',
@@ -28,16 +23,6 @@ const iconBoxVariants = cva(
 /** Why both tiles are locked: no socket to the server, or the board isn't online. */
 export type LightLock = 'connection' | 'board';
 
-const lockHints: Record<LightLock, string> = {
-  connection: 'Controls are paused until the server connection is back.',
-  board: 'The board is offline. Controls are paused until it’s back.',
-};
-
-const errorHints: Record<CommandError, string> = {
-  rejected: 'The server didn’t accept the command. Try again.',
-  no_response: 'The board didn’t confirm the change. Check that it’s powered.',
-};
-
 type LightCardProps = {
   state: ReportedLightState;
   /** The state asked for and not yet confirmed by the board. */
@@ -54,16 +39,17 @@ export function LightCard({
   error,
   onSet,
 }: LightCardProps) {
+  const { t } = useTranslation('dashboard');
   const locked = lockedBy !== null || pending !== null;
   const showError = pending === null && lockedBy === null && error !== null;
   const hint =
     pending !== null
-      ? 'Waiting for the board to confirm.'
+      ? t('light.hint.pending')
       : lockedBy !== null
-        ? lockHints[lockedBy]
+        ? t(`light.lock.${lockedBy}`)
         : error !== null
-          ? errorHints[error]
-          : 'The board confirms each change in a moment.';
+          ? t(`light.error.${error}`)
+          : t('light.hint.idle');
 
   return (
     <Card className="min-w-0 gap-4 p-4.5">
@@ -72,8 +58,12 @@ export function LightCard({
           <Lightbulb />
         </div>
         <div className="min-w-0">
-          <div className="text-sm text-muted-foreground">Light</div>
-          <div className="text-[22px] leading-7 font-bold">{titles[state]}</div>
+          <div className="text-sm text-muted-foreground">
+            {t('light.label')}
+          </div>
+          <div className="text-[22px] leading-7 font-bold">
+            {t(`light.title.${state}`)}
+          </div>
         </div>
       </div>
 
@@ -138,6 +128,7 @@ function LightTile({
   locked,
   onSet,
 }: LightTileProps) {
+  const { t } = useTranslation('dashboard');
   const look = pending
     ? 'pending'
     : current
@@ -162,10 +153,10 @@ function LightTile({
       <Icon />
       <span className="flex flex-col gap-0.5">
         <span className="text-[19px] leading-6 font-bold text-foreground">
-          {target === 'on' ? 'Turn on' : 'Turn off'}
+          {target === 'on' ? t('light.turnOn') : t('light.turnOff')}
         </span>
         <span className="min-h-4.5 text-sm leading-4.5 font-medium text-muted-foreground">
-          {pending ? 'Switching…' : current ? 'Current' : ''}
+          {pending ? t('light.switching') : current ? t('light.current') : ''}
         </span>
       </span>
     </button>

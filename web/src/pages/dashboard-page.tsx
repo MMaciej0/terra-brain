@@ -1,4 +1,5 @@
 import { WifiOff } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 import { Container } from '@/components/container';
 import { LanguageSwitch } from '@/components/language-switch';
@@ -15,6 +16,7 @@ import {
 import { useTerrarium } from '@/features/dashboard/hooks/use-terrarium';
 
 export function DashboardPage() {
+  const { t } = useTranslation('dashboard');
   const { user } = useAuth();
   const { connection, board, light, pending, commandError, switchLight } =
     useTerrarium();
@@ -45,7 +47,7 @@ export function DashboardPage() {
         {connection === 'lost' && (
           <Alert variant="warning">
             <WifiOff />
-            Lost the connection to the server. Reconnecting…
+            {t('connectionLost')}
           </Alert>
         )}
 
