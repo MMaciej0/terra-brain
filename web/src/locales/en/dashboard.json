@@ -46,5 +46,18 @@
       "rejected": "The server didn’t accept the command. Try again.",
       "no_response": "The board didn’t confirm the change. Check that it’s powered."
     }
+  },
+  "climate": {
+    "label": "Climate",
+    "place": "Top of the tank",
+    "temperature": "Temperature",
+    "humidity": "Humidity",
+    "hint": {
+      "live": "A new reading arrives every minute.",
+      "noReading": "Waiting for the first reading from the probe.",
+      "waiting": "Waiting for the board to report in.",
+      "lost": "No readings until the server connection is back.",
+      "board-offline": "No readings while the board is offline."
+    }
   }
 }

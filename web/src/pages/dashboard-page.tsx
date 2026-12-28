@@ -7,9 +7,11 @@ import { Alert } from '@/components/ui/alert';
 import { useAuth } from '@/features/auth/auth-context';
 import { AccountMenu } from '@/features/auth/components/account-menu';
 import { BoardCard } from '@/features/dashboard/components/board-card';
+import { ClimateCard } from '@/features/dashboard/components/climate-card';
 import { Greeting } from '@/features/dashboard/components/greeting';
 import { LightCard } from '@/features/dashboard/components/light-card';
 import { useBoard } from '@/features/dashboard/hooks/use-board';
+import { useClimate } from '@/features/dashboard/hooks/use-climate';
 import { useLight } from '@/features/dashboard/hooks/use-light';
 import { useLiveStatus } from '@/features/dashboard/hooks/use-live-status';
 
@@ -19,6 +21,7 @@ export function DashboardPage() {
   const board = useBoard();
   const live = useLiveStatus(board);
   const light = useLight();
+  const climate = useClimate();
 
   return (
     <Container asChild>
@@ -46,6 +49,7 @@ export function DashboardPage() {
         <div className="grid items-start gap-4 md:grid-cols-2">
           <div className="flex min-w-0 flex-col gap-4">
             <BoardCard status={board} />
+            <ClimateCard reading={climate} live={live} />
           </div>
           <LightCard
             state={light.state}

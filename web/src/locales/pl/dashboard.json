@@ -46,5 +46,18 @@
       "rejected": "Serwer nie przyjął polecenia. Spróbuj ponownie.",
       "no_response": "Sterownik nie potwierdził zmiany. Sprawdź, czy ma zasilanie."
     }
+  },
+  "climate": {
+    "label": "Klimat",
+    "place": "Góra terrarium",
+    "temperature": "Temperatura",
+    "humidity": "Wilgotność",
+    "hint": {
+      "live": "Nowy odczyt co minutę.",
+      "noReading": "Czekam na pierwszy odczyt z czujnika.",
+      "waiting": "Czekam, aż sterownik się zgłosi.",
+      "lost": "Brak odczytów do powrotu połączenia z serwerem.",
+      "board-offline": "Brak odczytów, gdy sterownik jest offline."
+    }
   }
 }
