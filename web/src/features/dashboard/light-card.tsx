@@ -66,7 +66,7 @@ export function LightCard({
           : 'The board confirms each change in a moment.';
 
   return (
-    <Card className="flex-[2_1_420px] gap-4 p-4.5">
+    <Card className="min-w-0 gap-4 p-4.5">
       <div className="flex items-center gap-3">
         <div className={iconBoxVariants({ state })}>
           <Lightbulb />

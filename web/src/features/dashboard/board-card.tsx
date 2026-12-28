@@ -47,7 +47,7 @@ const chipVariants = cva(
 
 export function BoardCard({ status }: { status: ReportedBoardStatus }) {
   return (
-    <Card className="flex-[1_1_260px] gap-3 p-4.5">
+    <Card className="gap-3 p-4.5">
       <div className="flex items-center gap-3">
         <div className={iconBoxVariants({ status })}>
           <Cpu />

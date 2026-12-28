@@ -45,8 +45,11 @@ export function DashboardPage() {
           </Alert>
         )}
 
-        <div className="flex flex-wrap items-start gap-4">
-          <BoardCard status={board} />
+        {/* Read-only cards on the left, the light (an action) on the right from md up. */}
+        <div className="grid items-start gap-4 md:grid-cols-2">
+          <div className="flex min-w-0 flex-col gap-4">
+            <BoardCard status={board} />
+          </div>
           <LightCard
             state={light}
             pending={pending}
