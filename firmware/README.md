@@ -9,9 +9,10 @@ Pinout, wiring and power: [`../docs/hardware.md`](../docs/hardware.md).
 | Path | What it does |
 |---|---|
 | `src/main.py` | Starts everything. Runs automatically when the board boots |
-| `src/mqtt.py` | Receives light commands over MQTT. The `mqtt_as` library it uses also manages Wi-Fi |
+| `src/mqtt.py` | Receives light commands and publishes probe readings over MQTT. The `mqtt_as` library it uses also manages Wi-Fi |
 | `src/status_led.py` | Shows the Wi-Fi status on the onboard LED |
 | `src/light.py` | Switches the light relay: `on()`, `off()`, `is_on()` |
+| `src/climate.py` | Reads the top SHT30 probe over I2C: `read_sht30()` returns temperature and humidity |
 | `src/exception_handler.py` | Last resort: when the program crashes, prints the error and restarts the board after 60 s |
 | `src/credentials.example.py` | Template for `credentials.py` (passwords and broker address, gitignored) |
 | `tools/` | Helper scripts that run on the PC |

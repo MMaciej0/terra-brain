@@ -7,8 +7,9 @@ How the server and the board talk. The reasons are in [ADR-0001](decisions/0001-
 | `terra/light/set` | server → board | `{"state":"on"}` or `{"state":"off"}` | yes |
 | `terra/light/state` | board → server | `{"state":"on"}` or `{"state":"off"}` | yes |
 | `terra/status` | board → server, `offline` comes from the broker | `{"state":"online"}` or `{"state":"offline"}` | yes |
+| `terra/climate/top` | board → server, every 60 s | `{"temperature":23.1,"humidity":50.8}` (°C, %, 1 decimal) | no |
 
-Every message is a JSON object with a `state` key, sent with QoS 1. More keys may be added later; readers must ignore keys they don't know.
+Light and status messages are JSON objects with a `state` key, sent with QoS 1. Climate readings are sent with QoS 0 and not retained: a lost or old reading isn't worth keeping, the next one comes a minute later. When the probe can't be read, the board skips that reading. More keys may be added later; readers must ignore keys they don't know.
 
 - **Retained** means the broker keeps the last message. After a power cut the light starts off, then the board reconnects and follows the last command.
 - `set` is what the light **should** be, `state` is what the relay **really** is. A command is done only when the board confirms it on `state`.

@@ -1,14 +1,18 @@
+import asyncio
 import json
 import ssl
 
 from mqtt_as import MQTTClient, config
 
+import climate
 import credentials
 import light
 
 LIGHT_SET_TOPIC = "terra/light/set"
 LIGHT_STATE_TOPIC = "terra/light/state"
 STATUS_TOPIC = "terra/status"
+CLIMATE_TOPIC_TOP = "terra/climate/top"
+CLIMATE_INTERVAL_S = 60
 
 config["ssid"] = credentials.WIFI_SSID
 config["wifi_pw"] = credentials.WIFI_PASSWORD
@@ -72,6 +76,23 @@ async def publish_light_state(client):
     await client.publish(
         LIGHT_STATE_TOPIC, json.dumps({"state": state}), retain=True, qos=1
     )
+
+
+async def publish_climate(client):
+    """Reads the probe and publishes the reading every CLIMATE_INTERVAL_S. Runs forever."""
+    while True:
+        try:
+            temperature, humidity = await climate.read_sht30()
+            payload = json.dumps({"temperature": temperature, "humidity": humidity})
+            # TODO: while MQTT is down, publish waits for the connection and then sends this
+            # older reading, which the server takes as fresh. Skip readings while offline.
+            await client.publish(CLIMATE_TOPIC_TOP, payload, retain=False, qos=0)
+        # OSError: the probe doesn't answer. ValueError: the reading got corrupted (CRC).
+        # Caught so one bad reading skips a minute instead of restarting the board.
+        except (OSError, ValueError) as error:
+            print("Climate reading failed:", error)
+
+        await asyncio.sleep(CLIMATE_INTERVAL_S)
 
 
 async def on_connect(client):

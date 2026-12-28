@@ -20,10 +20,10 @@ Items marked **TBD (vN)** are not known yet and get filled in by that version.
 | 16 | Relay 1: **light** | v2 |
 | 17 | Relay 2: **water pump** | v4 |
 | 23 | Onboard LED: status | v1 |
-| 21 / 22 | I2C bus 0 (SDA / SCL): **top** probe | v5 |
+| 22 / 21 | I2C bus 0 (SDA / SCL): **top** probe, address 0x44 | v5 |
 | 18 / 19 | I2C bus 1 (SDA / SCL): **bottom** probe | v5 |
 
-SDA/SCL order for the I2C pins: TBD (v5), to be confirmed while wiring.
+Top probe checked with `i2c.scan()`: **SDA = GPIO22, SCL = GPIO21**, the reverse of the first plan, so the code follows the soldering. Bottom probe's SDA/SCL order: TBD (v5).
 
 ## Power
 
@@ -60,6 +60,8 @@ Linux: the user must be in the `dialout` group to access `/dev/ttyUSB0`.
 **Bootloader (upload) mode:** hold **IO0**, tap **EN**, release **IO0**. The board has no auto-reset circuit, so repeat this before every `esptool` command.
 **Normal run:** tap **EN** alone.
 
+The adapter plugs into a soldered socket on the board. The socket was first wired straight (board TX → adapter TXD), and then the REPL connects but stays silent: no boot log on **EN**, Ctrl+C ignored. If that happens, check the crossover first.
+
 After v1, code updates go over Wi-Fi and the USB adapter is only needed for recovery.
 
 ## Loads
@@ -93,7 +95,9 @@ TBD (v4): voltage, current, power source, plug type.
 ## Sensors
 
 2× SHT30/SHT31 temperature and humidity probes, one per I2C bus, top and bottom of the tank.
-TBD (v5): exact model, cable length, I2C address (0x44 or 0x45), pull-up resistors.
+- **Top probe:** answers at **0x44** on bus 0 and works without extra pull-up resistors (tested at 100 kHz, room reading 22.8 °C / 52 %). Connected through a soldered socket; its VCC (red wire) goes to the board's **3V3**.
+- Power the probes from **3.3 V**, not 5 V: pull-ups on a module go to its VCC, and the ESP32's pins take 3.3 V only.
+- TBD (v5): exact model, cable length, bottom probe.
 
 ## Terrarium
 

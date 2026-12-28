@@ -42,6 +42,7 @@ async def main():
     wifi_status_signal = asyncio.create_task(status_led.signal_wifi_status(wlan, led))
     asyncio.create_task(mqtt.on_connect(client))
     asyncio.create_task(mqtt.handle_messages(client))
+    asyncio.create_task(mqtt.publish_climate(client))
 
     # Only the first connection is retried here; later mqtt_as reconnects by itself.
     while True:
