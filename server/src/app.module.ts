@@ -7,6 +7,7 @@ import { UsersModule } from './users/users.module.js';
 import { LightModule } from './light/light.module.js';
 import { MqttModule } from './mqtt/mqtt.module.js';
 import { BoardModule } from './board/board.module.js';
+import { ClimateModule } from './climate/climate.module.js';
 import { DomainErrorFilter } from './common/domain-error.filter.js';
 
 @Module({
@@ -18,6 +19,7 @@ import { DomainErrorFilter } from './common/domain-error.filter.js';
     LightModule,
     MqttModule,
     BoardModule,
+    ClimateModule,
   ],
   providers: [{ provide: APP_FILTER, useClass: DomainErrorFilter }],
 })

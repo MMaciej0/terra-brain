@@ -8,5 +8,6 @@ import { BoardGateway } from './board.gateway.js';
   imports: [MqttModule],
   providers: [BoardService, BoardGateway],
   controllers: [BoardController],
+  exports: [BoardService],
 })
 export class BoardModule {}
