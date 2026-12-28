@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -25,15 +26,11 @@ import {
 import { Input } from '@/components/ui/input';
 import { apiFetch, apiSend } from '@/lib/apiFetch';
 import { errorKey, type ErrorKey } from '@/lib/errors';
-
-const rootErrorMessages: Record<string, string> = {
-  invalid_credentials: 'Invalid email or password.',
-  too_many_attempts: 'Too many attempts. Try again in a few minutes.',
-  network: 'Can’t reach the server. Check your connection.',
-  unknown: 'Something went wrong. Try again.',
-} satisfies Record<ErrorKey, string>;
+import { useValidationMessage } from '@/lib/use-validation-message';
 
 export function LoginPage() {
+  const { t } = useTranslation('auth');
+  const validationMessage = useValidationMessage();
   const navigate = useNavigate();
   const { setUser } = useAuth();
   const [showPassword, setShowPassword] = useState(false);
@@ -46,7 +43,8 @@ export function LoginPage() {
     },
   });
 
-  const rootError = form.formState.errors.root;
+  // setError below only ever stores an ErrorKey as the type.
+  const rootErrorKey = form.formState.errors.root?.type as ErrorKey | undefined;
 
   const onSubmit = async (data: SignInBody) => {
     try {
@@ -79,7 +77,7 @@ export function LoginPage() {
                 control={form.control}
                 render={({ field, fieldState }) => (
                   <Field data-invalid={fieldState.invalid}>
-                    <FieldLabel htmlFor="email">Email</FieldLabel>
+                    <FieldLabel htmlFor="email">{t('signIn.email')}</FieldLabel>
                     <Input
                       {...field}
                       id="email"
@@ -88,11 +86,19 @@ export function LoginPage() {
                       autoComplete="username"
                       autoCapitalize="none"
                       spellCheck={false}
-                      placeholder="you@example.com"
+                      placeholder={t('signIn.emailPlaceholder')}
                       aria-invalid={fieldState.invalid}
                     />
                     {fieldState.invalid && (
-                      <FieldError errors={[fieldState.error]} />
+                      <FieldError
+                        errors={[
+                          {
+                            message: validationMessage(
+                              fieldState.error?.message,
+                            ),
+                          },
+                        ]}
+                      />
                     )}
                   </Field>
                 )}
@@ -102,7 +108,9 @@ export function LoginPage() {
                 control={form.control}
                 render={({ field, fieldState }) => (
                   <Field data-invalid={fieldState.invalid}>
-                    <FieldLabel htmlFor="password">Password</FieldLabel>
+                    <FieldLabel htmlFor="password">
+                      {t('signIn.password')}
+                    </FieldLabel>
                     <div className="relative">
                       <Input
                         {...field}
@@ -117,7 +125,9 @@ export function LoginPage() {
                         variant="ghost"
                         size="icon"
                         aria-label={
-                          showPassword ? 'Hide password' : 'Show password'
+                          showPassword
+                            ? t('signIn.hidePassword')
+                            : t('signIn.showPassword')
                         }
                         aria-pressed={showPassword}
                         onClick={() => setShowPassword((shown) => !shown)}
@@ -127,17 +137,24 @@ export function LoginPage() {
                       </Button>
                     </div>
                     {fieldState.invalid && (
-                      <FieldError errors={[fieldState.error]} />
+                      <FieldError
+                        errors={[
+                          {
+                            message: validationMessage(
+                              fieldState.error?.message,
+                            ),
+                          },
+                        ]}
+                      />
                     )}
                   </Field>
                 )}
               />
             </FieldGroup>
-            {rootError && (
+            {rootErrorKey && (
               <Alert>
                 <CircleAlert />
-                {rootErrorMessages[rootError.type ?? 'unknown'] ??
-                  rootErrorMessages.unknown}
+                {t(`signIn.errors.${rootErrorKey}`)}
               </Alert>
             )}
             <Button
@@ -145,13 +162,13 @@ export function LoginPage() {
               disabled={form.formState.isSubmitting}
               className="mt-2 w-full"
             >
-              Sign in
+              {t('signIn.submit')}
             </Button>
           </form>
         </Card>
 
         <p className="text-center text-sm text-muted-foreground">
-          No sign-up: accounts are created by the admin.
+          {t('signIn.noSignUp')}
         </p>
 
         <footer className="flex justify-center">

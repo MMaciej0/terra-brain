@@ -2,16 +2,21 @@ import i18n from 'i18next';
 import LanguageDetector from 'i18next-browser-languagedetector';
 import { initReactI18next } from 'react-i18next';
 
+import enAuth from '@/locales/en/auth.json';
 import enCommon from '@/locales/en/common.json';
+import plAuth from '@/locales/pl/auth.json';
 import plCommon from '@/locales/pl/common.json';
 
 export const languages = ['en', 'pl'] as const;
 export type Language = (typeof languages)[number];
 
 export const resources = {
-  en: { common: enCommon },
+  en: { common: enCommon, auth: enAuth },
   // satisfies: a key missing in Polish is a type error, not an English fallback at runtime.
-  pl: { common: plCommon satisfies typeof enCommon },
+  pl: {
+    common: plCommon satisfies typeof enCommon,
+    auth: plAuth satisfies typeof enAuth,
+  },
 };
 
 i18n

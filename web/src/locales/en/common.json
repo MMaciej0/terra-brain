@@ -3,5 +3,10 @@
     "label": "Language",
     "en": "English",
     "pl": "Polski"
+  },
+  "validation": {
+    "invalid_email": "Enter a valid email address.",
+    "password_required": "Enter your password.",
+    "invalid": "Check this field."
   }
 }

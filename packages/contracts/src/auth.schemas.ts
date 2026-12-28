@@ -1,9 +1,10 @@
 import { z } from 'zod';
 import { emailSchema } from './common.schemas.js';
+import type { ValidationMessage } from './validation-messages.js';
 
 export const signInBodySchema = z.object({
   email: emailSchema,
-  password: z.string().min(1, 'Enter your password.'),
+  password: z.string().min(1, 'password_required' satisfies ValidationMessage),
 });
 
 export type SignInBody = z.infer<typeof signInBodySchema>;
