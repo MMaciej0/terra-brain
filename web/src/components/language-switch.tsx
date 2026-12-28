@@ -11,7 +11,7 @@ export function LanguageSwitch({ className }: { className?: string }) {
       role="group"
       aria-label={t('language.label')}
       className={cn(
-        'inline-flex gap-1 rounded-lg border border-border bg-card p-1',
+        'inline-flex items-center gap-0.5 rounded-full bg-secondary p-1',
         className,
       )}
     >
@@ -22,14 +22,16 @@ export function LanguageSwitch({ className }: { className?: string }) {
             key={language}
             type="button"
             lang={language}
+            // Shows "EN"/"PL"; the full name is what a screen reader says.
+            aria-label={t(`language.${language}`)}
             aria-pressed={active}
             onClick={() => i18n.changeLanguage(language)}
             className={cn(
-              'h-11 rounded-md px-4 text-[15px] font-medium text-muted-foreground transition-colors outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/40',
-              active && 'bg-accent font-semibold text-primary hover:bg-accent',
+              'h-8 min-w-10 rounded-full px-2.5 text-[13px] font-semibold tracking-wide text-muted-foreground uppercase transition-colors outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/40',
+              active && 'bg-card text-primary shadow-sm hover:text-primary',
             )}
           >
-            {t(`language.${language}`)}
+            {language}
           </button>
         );
       })}

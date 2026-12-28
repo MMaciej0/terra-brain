@@ -62,119 +62,129 @@ export function LoginPage() {
   };
 
   return (
-    <Container asChild size="narrow">
-      <main className="flex min-h-svh flex-col justify-center gap-6">
-        <header className="flex flex-col items-center gap-3 text-center">
-          <Logo />
-          <h1 className="text-[28px] leading-tight font-bold">Terra Brain</h1>
-        </header>
+    <>
+      {/* Same spot as the dashboard's account menu: after sign-in the avatar takes its place. */}
+      <div className="pointer-events-none absolute inset-x-0 top-0">
+        <Container className="flex justify-end pb-0">
+          {/* h-11: the avatar's height, so both sit on the same line. */}
+          <div className="flex h-11 items-center">
+            <LanguageSwitch className="pointer-events-auto" />
+          </div>
+        </Container>
+      </div>
 
-        <Card asChild>
-          <form noValidate onSubmit={form.handleSubmit(onSubmit)}>
-            <FieldGroup>
-              <Controller
-                name="email"
-                control={form.control}
-                render={({ field, fieldState }) => (
-                  <Field data-invalid={fieldState.invalid}>
-                    <FieldLabel htmlFor="email">{t('signIn.email')}</FieldLabel>
-                    <Input
-                      {...field}
-                      id="email"
-                      type="email"
-                      inputMode="email"
-                      autoComplete="username"
-                      autoCapitalize="none"
-                      spellCheck={false}
-                      placeholder={t('signIn.emailPlaceholder')}
-                      aria-invalid={fieldState.invalid}
-                    />
-                    {fieldState.invalid && (
-                      <FieldError
-                        errors={[
-                          {
-                            message: validationMessage(
-                              fieldState.error?.message,
-                            ),
-                          },
-                        ]}
-                      />
-                    )}
-                  </Field>
-                )}
-              />
-              <Controller
-                name="password"
-                control={form.control}
-                render={({ field, fieldState }) => (
-                  <Field data-invalid={fieldState.invalid}>
-                    <FieldLabel htmlFor="password">
-                      {t('signIn.password')}
-                    </FieldLabel>
-                    <div className="relative">
+      <Container asChild size="narrow">
+        <main className="flex min-h-svh flex-col justify-center gap-6 py-20">
+          <header className="flex flex-col items-center gap-3 text-center">
+            <Logo />
+            <h1 className="text-[28px] leading-tight font-bold">Terra Brain</h1>
+          </header>
+
+          <Card asChild>
+            <form noValidate onSubmit={form.handleSubmit(onSubmit)}>
+              <FieldGroup>
+                <Controller
+                  name="email"
+                  control={form.control}
+                  render={({ field, fieldState }) => (
+                    <Field data-invalid={fieldState.invalid}>
+                      <FieldLabel htmlFor="email">
+                        {t('signIn.email')}
+                      </FieldLabel>
                       <Input
                         {...field}
-                        id="password"
-                        type={showPassword ? 'text' : 'password'}
-                        autoComplete="current-password"
+                        id="email"
+                        type="email"
+                        inputMode="email"
+                        autoComplete="username"
+                        autoCapitalize="none"
+                        spellCheck={false}
+                        placeholder={t('signIn.emailPlaceholder')}
                         aria-invalid={fieldState.invalid}
-                        className="pr-14"
                       />
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        aria-label={
-                          showPassword
-                            ? t('signIn.hidePassword')
-                            : t('signIn.showPassword')
-                        }
-                        aria-pressed={showPassword}
-                        onClick={() => setShowPassword((shown) => !shown)}
-                        className="absolute top-1 right-1"
-                      >
-                        {showPassword ? <EyeOff /> : <Eye />}
-                      </Button>
-                    </div>
-                    {fieldState.invalid && (
-                      <FieldError
-                        errors={[
-                          {
-                            message: validationMessage(
-                              fieldState.error?.message,
-                            ),
-                          },
-                        ]}
-                      />
-                    )}
-                  </Field>
-                )}
-              />
-            </FieldGroup>
-            {rootErrorKey && (
-              <Alert>
-                <CircleAlert />
-                {t(`signIn.errors.${rootErrorKey}`)}
-              </Alert>
-            )}
-            <Button
-              type="submit"
-              disabled={form.formState.isSubmitting}
-              className="mt-2 w-full"
-            >
-              {t('signIn.submit')}
-            </Button>
-          </form>
-        </Card>
+                      {fieldState.invalid && (
+                        <FieldError
+                          errors={[
+                            {
+                              message: validationMessage(
+                                fieldState.error?.message,
+                              ),
+                            },
+                          ]}
+                        />
+                      )}
+                    </Field>
+                  )}
+                />
+                <Controller
+                  name="password"
+                  control={form.control}
+                  render={({ field, fieldState }) => (
+                    <Field data-invalid={fieldState.invalid}>
+                      <FieldLabel htmlFor="password">
+                        {t('signIn.password')}
+                      </FieldLabel>
+                      <div className="relative">
+                        <Input
+                          {...field}
+                          id="password"
+                          type={showPassword ? 'text' : 'password'}
+                          autoComplete="current-password"
+                          aria-invalid={fieldState.invalid}
+                          className="pr-14"
+                        />
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          aria-label={
+                            showPassword
+                              ? t('signIn.hidePassword')
+                              : t('signIn.showPassword')
+                          }
+                          aria-pressed={showPassword}
+                          onClick={() => setShowPassword((shown) => !shown)}
+                          className="absolute top-1 right-1"
+                        >
+                          {showPassword ? <EyeOff /> : <Eye />}
+                        </Button>
+                      </div>
+                      {fieldState.invalid && (
+                        <FieldError
+                          errors={[
+                            {
+                              message: validationMessage(
+                                fieldState.error?.message,
+                              ),
+                            },
+                          ]}
+                        />
+                      )}
+                    </Field>
+                  )}
+                />
+              </FieldGroup>
+              {rootErrorKey && (
+                <Alert>
+                  <CircleAlert />
+                  {t(`signIn.errors.${rootErrorKey}`)}
+                </Alert>
+              )}
+              <Button
+                type="submit"
+                disabled={form.formState.isSubmitting}
+                className="mt-2 w-full"
+              >
+                {t('signIn.submit')}
+              </Button>
+            </form>
+          </Card>
 
-        <p className="text-center text-sm text-muted-foreground">
-          {t('signIn.noSignUp')}
-        </p>
-
-        <footer className="flex justify-center">
-          <LanguageSwitch />
-        </footer>
-      </main>
-    </Container>
+          <p className="text-center text-sm text-muted-foreground">
+            {t('signIn.noSignUp')}
+          </p>
+        </main>
+      </Container>
+    </>
   );
 }

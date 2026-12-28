@@ -2,11 +2,10 @@ import { WifiOff } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 import { Container } from '@/components/container';
-import { LanguageSwitch } from '@/components/language-switch';
 import { Logo } from '@/components/logo';
 import { Alert } from '@/components/ui/alert';
 import { useAuth } from '@/features/auth/auth-context';
-import { SignOutButton } from '@/features/auth/components/sign-out-button';
+import { AccountMenu } from '@/features/auth/components/account-menu';
 import { BoardCard } from '@/features/dashboard/components/board-card';
 import { Greeting } from '@/features/dashboard/components/greeting';
 import {
@@ -39,7 +38,7 @@ export function DashboardPage() {
               Terra Brain
             </span>
           </div>
-          <SignOutButton />
+          <AccountMenu />
         </header>
 
         <Greeting name={user?.name ?? null} />
@@ -64,10 +63,6 @@ export function DashboardPage() {
             onSet={switchLight}
           />
         </div>
-
-        <footer className="mt-auto flex justify-center pt-4">
-          <LanguageSwitch />
-        </footer>
       </main>
     </Container>
   );
