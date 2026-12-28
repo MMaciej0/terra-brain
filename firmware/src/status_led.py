@@ -1,11 +1,18 @@
 import asyncio
 
+from machine import Pin
 
-async def signal_wifi_status(wlan, led):
+LED_PIN = 23
+
+_led = Pin(LED_PIN, Pin.OUT, value=0)
+
+
+async def signal_wifi_status(wlan):
+    """Steady on while Wi-Fi is connected, blinking while it isn't. Runs forever."""
     while True:
         if wlan.isconnected():
-            led.value(1)
+            _led.value(1)
         else:
-            led.value(not led.value())
+            _led.value(not _led.value())
 
         await asyncio.sleep(1)
