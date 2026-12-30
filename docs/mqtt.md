@@ -4,7 +4,7 @@ How the server and the board talk. The reasons are in [ADR-0001](decisions/0001-
 
 | Topic | Direction | Message | Retained |
 |---|---|---|---|
-| `terra/light/set` | server → board | `{"state":"on"}` or `{"state":"off"}` | yes |
+| `terra/light/set` | server → board | `{"state":"on"}` or `{"state":"off"}` | no |
 | `terra/light/state` | board → server | `{"state":"on"}` or `{"state":"off"}` | yes |
 | `terra/status` | board → server, `offline` comes from the broker | `{"state":"online"}` or `{"state":"offline"}` | yes |
 | `terra/climate/top` | board → server, every 60 s | `{"temperature":23.1,"humidity":50.8}` (°C, %, 1 decimal) | no |
@@ -13,7 +13,7 @@ Light and status messages are JSON objects with a `state` key, sent with QoS 1. 
 
 **A new topic also needs a line for each side in `mosquitto/production/acl`.** The production broker denies every topic not listed there, and it drops a denied QoS 0 message without telling the sender, so the board looks fine while nothing arrives. The local broker has no ACL, so this only shows up after a deploy.
 
-- **Retained** means the broker keeps the last message. After a power cut the light starts off, then the board reconnects and follows the last command.
+- **Retained** means the broker keeps the last message and hands it to anyone who subscribes later. Commands are never retained: an old command must not switch the lamp after a power cut or a reconnect, so the light starts off and waits for a new one. The board also ignores a retained command, in case one is left on the broker. To clear one, publish an empty retained message to the topic (`mosquitto_pub -t terra/light/set -r -n`).
 - `set` is what the light **should** be, `state` is what the relay **really** is. A command is done only when the board confirms it on `state`.
 - The board reports its state after every valid command and after every connection. The same state can arrive more than once, so the server must not treat a message as a change.
 - The board ignores any other message on `terra/light/set` (not JSON, no `state`, or an unknown value) and prints it to its console.

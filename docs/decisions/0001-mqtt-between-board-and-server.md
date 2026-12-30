@@ -6,7 +6,7 @@ The reasons:
 
 - **It is instant.** The board keeps one connection open, so a command arrives right away.
 - **The board opens the connection.** It sits behind a home router, and nothing has to be opened on that router.
-- **Restarts are handled.** The broker keeps the last message of a topic (a *retained* message). After a restart the light is off, then the board reconnects and receives the state it should have.
+- **Restarts are handled.** The broker keeps the last message of a topic (a *retained* message). After a restart the light is off, then the board reconnects and reports its state. *Update 2026-12-30:* this first said the board receives the state it should have from a retained command. Commands are no longer retained (see [mqtt.md](../mqtt.md)): an old command must not switch the lamp, the same rule as for the pump below.
 - **We know when the board is gone.** The broker announces it when the board's connection drops (a *last will* message).
 - **It fits what comes later:** pump commands and sensor readings.
 

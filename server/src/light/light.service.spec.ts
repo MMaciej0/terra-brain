@@ -24,7 +24,7 @@ describe('LightService', () => {
 
       expect(emit).toHaveBeenCalledWith(
         'terra/light/set',
-        new MqttRecord({ state: 'on' }, { qos: 1, retain: true }),
+        new MqttRecord({ state: 'on' }, { qos: 1 }),
       );
       expect(emit).toHaveBeenCalledTimes(1);
     });

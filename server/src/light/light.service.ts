@@ -18,10 +18,7 @@ export class LightService {
 
   /** Asks the board to switch the light. The real state arrives later on terra/light/state. */
   sendCommand(state: LightState): void {
-    const payload = new MqttRecordBuilder({ state })
-      .setQoS(1)
-      .setRetain(true)
-      .build();
+    const payload = new MqttRecordBuilder({ state }).setQoS(1).build();
     this.client.emit('terra/light/set', payload);
   }
 
