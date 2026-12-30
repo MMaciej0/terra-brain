@@ -1,5 +1,6 @@
 import { APP_FILTER } from '@nestjs/core';
 import { Module } from '@nestjs/common';
+import { ScheduleModule } from '@nestjs/schedule';
 import { configModule } from './config/config.module.js';
 import { databaseModule } from './database/database.module.js';
 import { AuthModule } from './auth/auth.module.js';
@@ -24,6 +25,7 @@ import { HttpExceptionFilter } from './common/http-exception.filter.js';
     MqttModule,
     BoardModule,
     ClimateModule,
+    ScheduleModule.forRoot(),
   ],
   providers: [
     { provide: APP_FILTER, useClass: CatchAllFilter },

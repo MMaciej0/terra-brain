@@ -9,5 +9,6 @@ import { LightGateway } from './light.gateway.js';
   imports: [AuthModule, MqttModule],
   providers: [LightService, LightGateway],
   controllers: [LightController],
+  exports: [LightService],
 })
 export class LightModule {}
