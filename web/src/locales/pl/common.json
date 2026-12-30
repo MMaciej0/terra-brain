@@ -8,5 +8,17 @@
     "invalid_email": "Wpisz poprawny adres e-mail.",
     "password_required": "Wpisz hasło.",
     "invalid": "Sprawdź to pole."
+  },
+  "requestErrors": {
+    "invalid_credentials": "Nieprawidłowy e-mail lub hasło.",
+    "validation_failed": "Niektóre pola są niepoprawne. Sprawdź je i spróbuj ponownie.",
+    "email_taken": "Ten e-mail jest już zajęty.",
+    "unauthorized": "Sesja wygasła. Zaloguj się ponownie.",
+    "not_found": "Nie znaleziono.",
+    "too_many_requests": "Za dużo prób. Spróbuj ponownie za kilka minut.",
+    "http_error": "Nie udało się wykonać żądania. Spróbuj ponownie.",
+    "internal_error": "Wystąpił błąd serwera. Spróbuj ponownie później.",
+    "network": "Brak połączenia z serwerem. Sprawdź internet.",
+    "unknown": "Coś poszło nie tak. Spróbuj ponownie."
   }
 }

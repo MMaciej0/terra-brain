@@ -8,5 +8,17 @@
     "invalid_email": "Enter a valid email address.",
     "password_required": "Enter your password.",
     "invalid": "Check this field."
+  },
+  "requestErrors": {
+    "invalid_credentials": "Invalid email or password.",
+    "validation_failed": "Some fields are not valid. Check them and try again.",
+    "email_taken": "This email is already in use.",
+    "unauthorized": "Your session has ended. Sign in again.",
+    "not_found": "We couldn’t find that.",
+    "too_many_requests": "Too many attempts. Try again in a few minutes.",
+    "http_error": "The request didn’t work. Try again.",
+    "internal_error": "Something went wrong on the server. Try again later.",
+    "network": "Can’t reach the server. Check your connection.",
+    "unknown": "Something went wrong. Try again."
   }
 }

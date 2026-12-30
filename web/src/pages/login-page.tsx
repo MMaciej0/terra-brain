@@ -29,7 +29,7 @@ import { errorKey, type ErrorKey } from '@/lib/errors';
 import { useValidationMessage } from '@/lib/use-validation-message';
 
 export function LoginPage() {
-  const { t } = useTranslation('auth');
+  const { t } = useTranslation(['auth', 'common']);
   const validationMessage = useValidationMessage();
   const navigate = useNavigate();
   const { setUser } = useAuth();
@@ -167,7 +167,7 @@ export function LoginPage() {
               {rootErrorKey && (
                 <Alert>
                   <CircleAlert />
-                  {t(`signIn.errors.${rootErrorKey}`)}
+                  {t(`common:requestErrors.${rootErrorKey}`)}
                 </Alert>
               )}
               <Button
