@@ -7,6 +7,9 @@
   "validation": {
     "invalid_email": "Enter a valid email address.",
     "password_required": "Enter your password.",
+    "invalid_time": "Enter a time like 23:30.",
+    "invalid_time_zone": "Choose a valid time zone.",
+    "times_must_differ": "Turn-on and turn-off times must be different.",
     "invalid": "Check this field."
   },
   "requestErrors": {

@@ -7,6 +7,9 @@
   "validation": {
     "invalid_email": "Wpisz poprawny adres e-mail.",
     "password_required": "Wpisz hasło.",
+    "invalid_time": "Wpisz godzinę, np. 23:30.",
+    "invalid_time_zone": "Wybierz poprawną strefę czasową.",
+    "times_must_differ": "Godziny włączenia i wyłączenia muszą się różnić.",
     "invalid": "Sprawdź to pole."
   },
   "requestErrors": {

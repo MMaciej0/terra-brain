@@ -5,4 +5,5 @@ export * from './command-ack.schemas.js';
 export * from './common.schemas.js';
 export * from './error.schemas.js';
 export * from './light.schemas.js';
+export * from './light-schedule.schemas.js';
 export * from './validation-messages.js';

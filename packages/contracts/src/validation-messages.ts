@@ -5,6 +5,9 @@
 export const validationMessages = [
   'invalid_email',
   'password_required',
+  'invalid_time',
+  'invalid_time_zone',
+  'times_must_differ',
 ] as const;
 
 export type ValidationMessage = (typeof validationMessages)[number];
