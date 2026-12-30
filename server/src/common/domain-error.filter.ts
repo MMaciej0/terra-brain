@@ -4,9 +4,10 @@ import {
   type ExceptionFilter,
 } from '@nestjs/common';
 import type { Response } from 'express';
+import type { ApiErrorCode } from '@terra-brain/contracts';
 import { DomainError } from './domain-error.js';
 
-const statusByCode = new Map<string, number>([
+const statusByCode = new Map<ApiErrorCode, number>([
   ['validation_failed', 400],
   ['invalid_credentials', 401],
   ['email_taken', 409],
