@@ -16,6 +16,7 @@
   "scripts": {
     "build": "tsc",
     "dev": "tsc --watch --preserveWatchOutput",
+    "typecheck": "tsc --noEmit",
     "format": "prettier --write src",
     "format:check": "prettier --check src"
   },

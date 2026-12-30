@@ -4,6 +4,8 @@
   "type": "module",
   "packageManager": "pnpm@12.21.0",
   "scripts": {
-    "build:contracts": "pnpm --filter @terra-brain/contracts build"
+    "build:contracts": "pnpm --filter @terra-brain/contracts build",
+    "lint": "pnpm -r lint",
+    "typecheck": "pnpm build:contracts && pnpm -r typecheck"
   }
 }
