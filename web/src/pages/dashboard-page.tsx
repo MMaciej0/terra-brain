@@ -10,9 +10,11 @@ import { BoardCard } from '@/features/dashboard/components/board-card';
 import { ClimateCard } from '@/features/dashboard/components/climate-card';
 import { Greeting } from '@/features/dashboard/components/greeting';
 import { LightCard } from '@/features/dashboard/components/light-card';
+import { LightScheduleSection } from '@/features/dashboard/components/light-schedule-section';
 import { useBoard } from '@/features/dashboard/hooks/use-board';
 import { useClimate } from '@/features/dashboard/hooks/use-climate';
 import { useLight } from '@/features/dashboard/hooks/use-light';
+import { useLightSchedule } from '@/features/dashboard/hooks/use-light-schedule';
 import { useLiveStatus } from '@/features/dashboard/hooks/use-live-status';
 
 export function DashboardPage() {
@@ -21,6 +23,7 @@ export function DashboardPage() {
   const board = useBoard();
   const live = useLiveStatus(board);
   const light = useLight();
+  const lightSchedule = useLightSchedule();
   const climate = useClimate();
 
   return (
@@ -57,7 +60,9 @@ export function DashboardPage() {
             live={live}
             error={light.error}
             onSet={light.switchLight}
-          />
+          >
+            <LightScheduleSection schedule={lightSchedule} />
+          </LightCard>
         </div>
       </main>
     </Container>

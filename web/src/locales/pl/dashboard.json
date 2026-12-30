@@ -45,6 +45,29 @@
     "error": {
       "rejected": "Serwer nie przyjął polecenia. Spróbuj ponownie.",
       "no_response": "Sterownik nie potwierdził zmiany. Sprawdź, czy ma zasilanie."
+    },
+    "schedule": {
+      "label": "Harmonogram",
+      "loading": "Wczytuję…",
+      "loadFailed": "Nie udało się wczytać harmonogramu",
+      "empty": "Brak harmonogramu",
+      "emptyHint": "Wyłącz lampę na noc i włącz rano, codziennie. Przyciski powyżej działają zawsze.",
+      "setUp": "Ustaw harmonogram",
+      "edit": "Zmień godziny",
+      "editTimes": "Zmień godziny",
+      "summary": "Wł. {{on}} · Wył. {{off}}",
+      "toggle": "Działaj według harmonogramu",
+      "offAt": "Wyłącz o",
+      "onAt": "Włącz o",
+      "timeZone": "Strefa czasowa: {{zone}}.",
+      "save": "Zapisz",
+      "saving": "Zapisuję…",
+      "cancel": "Anuluj",
+      "next": {
+        "on": "Następnie: włączenie o {{at}}",
+        "off": "Następnie: wyłączenie o {{at}}"
+      },
+      "paused": "Wstrzymany. Lampa zostaje tak, jak ją ustawisz."
     }
   },
   "climate": {

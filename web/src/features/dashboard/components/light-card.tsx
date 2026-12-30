@@ -28,6 +28,8 @@ type LightCardProps = {
   live: LiveStatus;
   error: CommandError | null;
   onSet: (state: LightState) => void;
+  /** Extra part under a thin line, such as the schedule. */
+  children?: React.ReactNode;
 };
 
 export function LightCard({
@@ -36,6 +38,7 @@ export function LightCard({
   live,
   error,
   onSet,
+  children,
 }: LightCardProps) {
   const { t } = useTranslation('dashboard');
   const locked = live !== 'live' || pending !== null;
@@ -91,6 +94,13 @@ export function LightCard({
       >
         {hint}
       </p>
+
+      {children && (
+        <>
+          <div className="h-px bg-secondary" />
+          {children}
+        </>
+      )}
     </Card>
   );
 }

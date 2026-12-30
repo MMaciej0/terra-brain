@@ -45,6 +45,29 @@
     "error": {
       "rejected": "The server didn’t accept the command. Try again.",
       "no_response": "The board didn’t confirm the change. Check that it’s powered."
+    },
+    "schedule": {
+      "label": "Schedule",
+      "loading": "Loading…",
+      "loadFailed": "Couldn’t load the schedule",
+      "empty": "No schedule yet",
+      "emptyHint": "Turn the lamp off at night and on in the morning, every day. The buttons above still work any time.",
+      "setUp": "Set up schedule",
+      "edit": "Change times",
+      "editTimes": "Edit times",
+      "summary": "On {{on}} · Off {{off}}",
+      "toggle": "Follow the schedule",
+      "offAt": "Turn off at",
+      "onAt": "Turn on at",
+      "timeZone": "Times in {{zone}}.",
+      "save": "Save",
+      "saving": "Saving…",
+      "cancel": "Cancel",
+      "next": {
+        "on": "Next: on at {{at}}",
+        "off": "Next: off at {{at}}"
+      },
+      "paused": "Paused. The lamp stays as you set it."
     }
   },
   "climate": {
