@@ -5,6 +5,7 @@ import { databaseModule } from './database/database.module.js';
 import { AuthModule } from './auth/auth.module.js';
 import { UsersModule } from './users/users.module.js';
 import { LightModule } from './light/light.module.js';
+import { LightScheduleModule } from './light/schedule/light-schedule.module.js';
 import { MqttModule } from './mqtt/mqtt.module.js';
 import { BoardModule } from './board/board.module.js';
 import { ClimateModule } from './climate/climate.module.js';
@@ -19,6 +20,7 @@ import { HttpExceptionFilter } from './common/http-exception.filter.js';
     AuthModule,
     UsersModule,
     LightModule,
+    LightScheduleModule,
     MqttModule,
     BoardModule,
     ClimateModule,
