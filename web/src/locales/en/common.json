@@ -23,5 +23,9 @@
     "internal_error": "Something went wrong on the server. Try again later.",
     "network": "Can’t reach the server. Check your connection.",
     "unknown": "Something went wrong. Try again."
+  },
+  "time": {
+    "hour": "{{label}}, hour",
+    "minute": "{{label}}, minute"
   }
 }

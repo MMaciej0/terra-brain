@@ -23,5 +23,9 @@
     "internal_error": "Wystąpił błąd serwera. Spróbuj ponownie później.",
     "network": "Brak połączenia z serwerem. Sprawdź internet.",
     "unknown": "Coś poszło nie tak. Spróbuj ponownie."
+  },
+  "time": {
+    "hour": "{{label}}, godzina",
+    "minute": "{{label}}, minuty"
   }
 }
